@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penny's Cybersecurity Quest</title>
+<meta name="description" content="A story game that teaches real security skills: spotting phishing, reading logs, choosing what to patch and handling an incident.">
+<style>
+:root{--night:#0b1a2b;--deep:#10263c;--panel:#f4f8fb;--ink:#13283b;--soft:#4a6278;--orange:#d95700;--orange-dark:#b34700;--ice:#cfe3f0;--line:#b9cfde;--good:#1d6b43;--good-bg:#e0f3e8;--bad:#9b2720;--bad-bg:#fbe7e4;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--panel);font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px 12px;z-index:9}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:12px 20px}
+.brand{margin:0;font-weight:700;font-size:1.1rem}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.hp{display:flex;align-items:center;gap:8px}.bar{width:110px;height:12px;border-radius:6px;background:#2a4159;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#ff8a3c;transition:width .4s}.bar i.low{background:#ff6b5e}
+main{width:min(980px,100%);margin:0 auto;padding:0 16px 24px;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 16px;align-content:start}
+#scene{grid-column:1/-1;border-radius:var(--r) var(--r) 0 0;overflow:hidden;background:var(--deep);aspect-ratio:980/270}
+#scene svg{display:block;width:100%;height:100%}#scene.hidden{display:none}
+#story{background:var(--panel);color:var(--ink);padding:22px 26px 28px;border-radius:0 0 var(--r) var(--r);outline:none;grid-column:1;min-width:0}
+#scene.hidden+#story{border-radius:var(--r)}
+#chapter{margin:0;color:var(--soft);font-size:.92rem}
+h1{margin:.1em 0 .5em;font-size:1.65rem;line-height:1.2;text-wrap:balance}
+#text p{margin:0 0 .8em;max-width:62ch}
+#pack{padding:18px 4px}#pack h2{font-size:1rem;margin:0 0 8px}#pack ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#pack li{background:var(--deep);border:1px solid #2f4d69;border-radius:6px;padding:6px 10px;font-size:.92rem}#pack li.empty{border-style:dashed;color:#a9bfd1}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;min-height:44px}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ffb37e;outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.ghost{background:transparent;color:inherit;border-color:#4b6a86;padding:6px 14px}.ghost:hover{background:#1b3854}
+.primary{background:var(--orange-dark);color:#fff;padding:10px 20px;font-weight:600}.primary:hover{background:#933a00}.primary:disabled{background:#8a9aa8;cursor:not-allowed}
+.plain{background:#fff;color:var(--ink);border-color:var(--line);padding:8px 16px}.plain:hover{background:var(--ice)}
+#choices{display:grid;gap:10px;margin-top:16px}
+.choice{text-align:left;background:#fff;color:var(--ink);border-color:var(--line);padding:12px 16px}.choice:hover{border-color:var(--orange-dark);background:#fff6ef}
+.options{display:grid;gap:6px;margin:6px 0 14px}
+.opt{text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 12px;width:100%;overflow-wrap:anywhere}
+.opt:hover{border-color:var(--orange-dark)}.opt[aria-pressed=true]{background:#fff0e4;border-color:var(--orange-dark);box-shadow:inset 0 0 0 1px var(--orange-dark)}
+.opt.right{background:var(--good-bg);border-color:var(--good)}.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt small{display:block;font:14px/1.4 "Segoe UI",system-ui,sans-serif;margin-top:3px;white-space:normal}
+.mail{border:1px solid var(--line);border-radius:8px;padding:12px;background:#e8f0f6}
+.log .opt{font:15px/1.45 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap}
+.cipher{font:600 1.15rem/1.5 Consolas,monospace;background:var(--night);color:#ffd9bd;padding:16px;border-radius:8px;overflow-wrap:anywhere}
+.slide{display:flex;align-items:center;gap:14px;margin:14px 0}.slide input{flex:1;accent-color:var(--orange-dark);min-height:32px}
+.steps{padding:0;margin:0 0 14px;list-style:none;display:grid;gap:6px;counter-reset:s}
+.steps li{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 14px;counter-increment:s}.steps li::before{content:counter(s);font-weight:700;color:var(--soft)}
+.steps span{flex:1}.steps button{min-width:44px;padding:4px}.steps li.right{border-color:var(--good);background:var(--good-bg)}.steps li.wrong{border-color:var(--bad);background:var(--bad-bg)}
+#feedback:not(:empty){margin:14px 0 0;padding:12px 16px;border-radius:8px;background:var(--ice)}#feedback.good{background:var(--good-bg);color:#0e4429}#feedback.bad{background:var(--bad-bg);color:#6f1812}#feedback p{margin:0}
+canvas{display:block;width:100%;border-radius:8px;background:var(--deep);touch-action:manipulation}
+.ride-bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.result{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.result dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 12px}.result dt{color:var(--soft)}.result dd{margin:0;font-weight:600}
+dialog{border:0;border-radius:var(--r);padding:24px;width:min(640px,92vw);max-height:84vh;color:var(--ink);background:var(--panel)}dialog::backdrop{background:rgba(4,12,22,.75)}
+dialog h2{margin:0 0 10px}.note{border-top:1px solid var(--line);padding:12px 0}.note h3{margin:0;font-size:1.05rem}.note p{margin:4px 0 0}.note small{color:var(--soft)}
+footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 20px;color:#b7cad9;font-size:.9rem}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:0 10px 16px}#story{padding:18px 16px 22px}#pack{padding:14px 4px}#pack ul{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}h1{font-size:1.4rem}.stats{gap:8px 12px}.bar{width:80px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<header>
+  <p class="brand">Penny's Cybersecurity Quest</p>
+  <div class="stats">
+    <div class="hp"><span id="hp-label">Health</span><div class="bar" role="meter" aria-labelledby="hp-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="hp-meter"><i id="hp-fill"></i></div><b id="hp">100</b></div>
+    <div class="score">Score <b id="score">0</b></div>
+    <button id="notes-btn" type="button" class="ghost">Field notes <b id="notes-count">0</b></button>
+  </div>
+</header>
+<main>
+  <div id="scene" aria-hidden="true"></div>
+  <section id="story" tabindex="-1" aria-live="polite">
+    <p id="chapter"></p>
+    <h1 id="title"></h1>
+    <div id="text"></div>
+    <div id="activity"></div>
+    <div id="feedback" role="status"></div>
+    <div id="choices"></div>
+  </section>
+  <aside id="pack" aria-label="Backpack"><h2>Backpack</h2><ul id="items"></ul></aside>
+</main>
+<dialog id="notes" aria-labelledby="notes-title">
+  <h2 id="notes-title">Field notes</h2>
+  <div id="notes-list"></div>
+  <form method="dialog"><button class="primary">Close</button></form>
+</dialog>
+<footer><button id="restart" type="button" class="ghost">Start over</button><span>Progress is saved in this browser only. Everyone and everything in this story is made up.</span></footer>
+<script>
+// The whole story lives here. To change the game, edit this file; game.js only runs it.
+// Choice fields: t = button text, to = next page, hp = health change, why = lesson shown after choosing,
+//                gain = item added, need = item required to see the choice, unless = item that hides it
+const NOTES = {
+  phishing: ["Phishing", "A message that pretends to be someone you trust. Check the real sender address, where links lead, and whether it is rushing you.", "Threats, Vulnerabilities & Mitigations"],
+  report: ["Report, don't just delete", "Deleting a phishing message protects one person. Reporting it protects everyone else who received it.", "Security Operations"],
+  mfa: ["Phishing-resistant sign-in", "A hardware security key or passkey checks the site's real address before it signs you in, so a fake page gets nothing it can use. Codes and prompts can be tricked out of people.", "General Security Concepts"],
+  secrets: ["Written-down passwords", "A password anyone can find is already lost. Change it, then store the new one in a password manager.", "Security Operations"],
+  crypto: ["Weak and strong encryption", "A shift cipher has only 25 keys, so anyone can try them all. Modern encryption such as AES-256 has far too many keys to guess, so attackers go after the keys and people instead.", "General Security Concepts"],
+  logs: ["Reading logs", "One odd line may mean nothing. Look for a chain: many failures, then a success, then an unusual action by the same account.", "Security Operations"],
+  evidence: ["Contain first, keep the evidence", "Take the machine off the network but leave it powered on. Wiping it, or switching it off, can destroy the clues in its memory.", "Security Operations"],
+  backup: ["Test your backups", "A backup you have never restored is only a hope. Keep a copy offline, where ransomware can't reach it, and practice restoring it.", "Security Architecture"],
+  patch: ["Risk-based patching", "The highest severity score isn't always the biggest risk. Ask: is it being exploited now, can attackers reach it, and what does it protect?", "Threats, Vulnerabilities & Mitigations"],
+  segment: ["Segmentation", "Splitting a network into zones stops a break-in in one place from spreading to the rest.", "Security Architecture"],
+  incident: ["Incident response", "Prepare, detect and analyze, contain, eradicate, recover, then learn. If you recover before you eradicate, the attacker comes straight back.", "Security Operations"],
+  ransom: ["Paying a ransom", "Payment buys a promise from a criminal. Files may stay locked or be leaked anyway, and paying can also cause legal trouble.", "Security Program Management & Oversight"]
+};
+
+const STORY = {
+  start: { ch: "Chapter 1 · The message", title: "Night shift at Aurora Station", scene: "station",
+    text: ["It is the long polar night. Penny runs cybersecurity for an Antarctic research base where Dr. Okafor's team is one week from sharing a breakthrough in treating multiple sclerosis.",
+           "At 02:14 her screen lights up: “URGENT: your trial data will be locked in 30 minutes. Sign in now.”"],
+    choices: [
+      { t: "Look closely at the message", to: "phish" },
+      { t: "Click the link before time runs out", to: "clicked", hp: -15, why: "Urgency is the trick. The page looked right, but it was a copy built to steal passwords." },
+      { t: "Ignore it and carry on", to: "ignored", hp: -5, why: "You stayed safe, but nobody else was warned." } ] },
+  clicked: { ch: "Chapter 1 · The message", title: "A page that isn't quite right", scene: "screen",
+    text: ["The sign-in page loads, then freezes. Penny spots the wrong web address a second too late. She changes her password from a different computer and signs out every other session.", "Now she needs to know exactly what fooled her."],
+    choices: [{ t: "Go back and examine the message", to: "phish" }] },
+  ignored: { ch: "Chapter 1 · The message", title: "Down the hall, a computer crashes", scene: "screen",
+    text: ["Ten minutes later a shout comes from the lab. A colleague got the same message and clicked it.", "Penny grabs her orange parka, steers her scooter down the corridor and pulls the message up on the lab screen."],
+    choices: [{ t: "Examine the message", to: "phish" }] },
+  phish: { ch: "Chapter 1 · The message", title: "Find what's wrong", scene: "screen", note: "phishing",
+    text: ["Select every part of this message that is a warning sign, then check your answer."],
+    puzzle: { type: "pick", style: "mail", need: 4, options: [
+      ["From: Aurora IT Desk <helpdesk@aurora-stati0n.example>", true, "The address uses a zero in place of the letter o."],
+      ["To: All station staff", false, "Group messages are normal at the station."],
+      ["Subject: URGENT: account locked in 30 minutes", true, "A deadline is there to stop you thinking."],
+      ["Hello, this is a notice about the trial data system.", false, "Plain, but not a warning sign by itself."],
+      ["Sign in here: http://login.aurora-verify.example", true, "The link goes to a different site, without a secure connection."],
+      ["Please also reply with your password so we can check it.", true, "No real IT team needs your password."],
+      ["Aurora Station, Antarctica", false, "Anyone can copy a signature."] ] }, next: "phished" },
+  phished: { ch: "Chapter 1 · The message", title: "What now?", scene: "screen",
+    text: ["Four warning signs in one message. Sixty people are on this station, and most of them are asleep."],
+    choices: [
+      { t: "Report it, block the sender and warn everyone", to: "vault", gain: "Station alert list", hp: 5, note: "report", why: "Two people write back: they had the same message open." },
+      { t: "Delete it and move on", to: "vault", hp: -10, note: "report", why: "Your copy is gone. Fifty-nine others aren't, and someone clicks." } ] },
+
+  vault: { ch: "Chapter 2 · The vault", title: "The hidden vault", scene: "vault",
+    text: ["The fake page was collecting passwords for one place: an old digital vault holding the trial files. Someone has already tried the door tonight.", "Under a pile of research papers, Penny finds a sticky note: “vault pw: Penguin1”."],
+    choices: [
+      { t: "Change that password and shred the note", to: "locks", gain: "Vault access", hp: 5, note: "secrets", why: "If Penny could find it, so could anyone who walked past." },
+      { t: "Use the password, then put the note back", to: "locks", gain: "Vault access", hp: -10, note: "secrets", why: "The vault opens, and it will open for the next person who finds that note too." } ] },
+  locks: { ch: "Chapter 2 · The vault", title: "Choose a better lock", scene: "vault", note: "mfa",
+    text: ["The attacker is good at fake sign-in pages. Which way of signing in protects the vault best against that?"],
+    puzzle: { type: "one", options: [
+      ["A 20-character password, changed every month", false, "Long is good, but a fake page collects a long password just as easily."],
+      ["A password plus a code sent by text message", false, "Better, but a fake page can ask for the code and use it straight away."],
+      ["A password plus a prompt you approve on your phone", false, "Attackers send prompt after prompt until a tired person taps yes."],
+      ["A hardware security key", true, "The key checks the real address of the site. On a fake page it simply won't work."] ] }, next: "files" },
+
+  files: { ch: "Chapter 3 · The code", title: "Scrambled files", scene: "vault",
+    text: ["Inside the vault is a folder that doesn't belong: notes the intruder left behind, scrambled with a very old trick. Every letter has been moved along the alphabet by the same amount."],
+    choices: [{ t: "Try to unscramble them", to: "cipher" }] },
+  cipher: { ch: "Chapter 3 · The code", title: "Break the shift", scene: "screen", note: "crypto",
+    text: ["Move the slider until the message makes sense."],
+    puzzle: { type: "cipher", shift: 7, plain: "AT MIDNIGHT LOCK THE BACKUP SERVER THEN THE LAB" }, next: "plans" },
+  plans: { ch: "Chapter 3 · The code", title: "They're coming for the backups", scene: "screen",
+    text: ["So that's the plan: destroy the backups first, then lock the trial data so the station has no choice but to pay.", "It is 22:40. Penny has time for one thing before she checks the server logs."],
+    choices: [
+      { t: "Restore a backup to a spare machine, then unplug a copy", to: "logs", gain: "Tested offline backup", hp: 5, note: "backup", why: "The first restore fails. The second works. Now you know it does." },
+      { t: "Build a detector from the intruder's notes", to: "logs", gain: "Midnight detector", why: "It will raise the alarm if anyone touches the backup server the way the notes describe." },
+      { t: "Get some sleep before midnight", to: "logs", hp: -10, note: "backup", why: "Rest matters, but the backups are still untested and still within reach." } ] },
+
+  logs: { ch: "Chapter 4 · The intruder", title: "Read the server log", scene: "servers", note: "logs",
+    text: ["Somewhere in tonight's log is the intruder's trail. Select the three lines that belong to it."],
+    puzzle: { type: "pick", style: "log", need: 3, options: [
+      ["22:01  backup-job     nightly copy started", false, "Runs at this time every night."],
+      ["22:07  m.reyes        signed in from Lab 2", false, "Reyes works in Lab 2."],
+      ["22:11  svc-weather    214 failed sign-ins in 60 seconds", true, "Nobody types that fast. Something is guessing passwords."],
+      ["22:12  svc-weather    signed in from an outside address", true, "The guessing worked, and the weather sensor account has no reason to sign in from outside."],
+      ["22:15  p.lindqvist    1 failed sign-in, then signed in", false, "An ordinary typing mistake."],
+      ["22:19  svc-weather    added itself to Administrators", true, "A sensor account giving itself full control is the clearest sign of all."],
+      ["22:24  backup-job     nightly copy finished", false, "Finished normally."] ] }, next: "found" },
+  found: { ch: "Chapter 4 · The intruder", title: "Found them", scene: "servers",
+    text: ["The intruder is inside the weather sensor account, on one server, right now."],
+    choices: [
+      { t: "Take the server off the network, leave it powered on and disable the account", to: "ridge", gain: "Evidence copy", hp: 5, note: "evidence", why: "The intruder is cut off, and everything they did is still there to study." },
+      { t: "Wipe the server immediately", to: "ridge", hp: -10, note: "evidence", why: "The server is clean, but so is the evidence. You can't tell where else they went." },
+      { t: "Watch quietly to learn more", to: "ridge", hp: -15, note: "evidence", why: "Specialists sometimes do this with a plan and permission. Alone at night, you just gave them more time." } ] },
+
+  ridge: { ch: "Chapter 5 · The blizzard", title: "The hut on the ridge", scene: "blizzard",
+    text: ["The station's outside link runs through a comms hut across the ice, and its controls only work by hand. The wind is picking up.", "Penny's scooter has snow tires, a heated seat and, thanks to a bored engineer, springs that can hop an ice ridge."],
+    choices: [
+      { t: "Ride through the blizzard", to: "ride" },
+      { t: "Take the sheltered tunnel (no action game)", to: "hut", why: "Slower, but you arrive warm and dry." } ] },
+  ride: { ch: "Chapter 5 · The blizzard", title: "Blizzard run", scene: "none",
+    text: ["Jump the ice ridges with Space, the Up arrow or a tap. Each bump costs 5 health. The ride takes 30 seconds."],
+    puzzle: { type: "ride" }, next: "hut" },
+  hut: { ch: "Chapter 5 · The blizzard", title: "Six holes, time for three", scene: "servers", note: "patch",
+    text: ["The hut's console lists six weaknesses. Penny can fix three before midnight. Choose the three that lower the station's risk the most."],
+    puzzle: { type: "pick", style: "vulns", need: 3, options: [
+      ["Remote access gateway · severity 8.1 · faces the internet · being exploited right now", true, "Reachable and under attack: this is the front door."],
+      ["Cafeteria menu screen · severity 9.8 · not connected to anything", false, "A frightening score, but nobody can reach it."],
+      ["Backup server · severity 7.5 · on the main network · attack code is public", true, "Tonight's target, and the attack is ready-made."],
+      ["Test computer · severity 9.1 · switched off in storage", false, "It can wait until someone switches it on."],
+      ["Lab data server · severity 7.8 · holds the trial data · exploited elsewhere this week", true, "The most valuable thing on the station, and attackers already know how."],
+      ["Printer · severity 5.3 · needs someone standing beside it", false, "Low score, and hard to use."] ] }, next: "zones" },
+  zones: { ch: "Chapter 5 · The blizzard", title: "One big network", scene: "servers",
+    text: ["The map on the wall shows why this went so wrong: weather sensors, printers, lab and backups all share one network."],
+    choices: [
+      { t: "Split it into zones and let only the lab reach the lab data", to: "order", gain: "Network zones", hp: 5, note: "segment", why: "The weather sensors can talk about the weather, and nothing else." },
+      { t: "Leave it. It's always worked", to: "order", hp: -10, note: "segment", why: "It works very well, including for the intruder." } ] },
+
+  order: { ch: "Chapter 6 · Midnight", title: "Midnight", scene: "servers", note: "incident",
+    text: ["The alarm sounds. A second attack is under way, and everyone is looking at Penny. Put the response in the right order."],
+    puzzle: { type: "order", steps: ["Confirm what is happening and which machines are affected", "Contain it: cut affected machines off from the rest", "Eradicate it: remove the intruder's accounts and tools", "Recover: restore clean systems and watch them closely", "Learn: write down what happened and fix the causes"] }, next: "final" },
+  final: { ch: "Chapter 6 · Midnight", title: "The ransom note", scene: "vault",
+    text: ["One lab screen turns red: “Your research is locked. Pay by dawn.” Dr. Okafor looks at Penny. “Tell me we have a way out.”"],
+    choices: [
+      { t: "Restore from the tested offline backup", to: "end", need: "Tested offline backup", why: "Every file comes back. The ransom note is now just a rude picture." },
+      { t: "Use the detector to find and stop the attack", to: "end", need: "Midnight detector", hp: -10, why: "It catches the attack halfway. You save most of the files and rebuild the rest by hand." },
+      { t: "Rebuild from scattered copies, all night long", to: "end", hp: -30, why: "It works, just. Next time you'll have a backup you've tested." },
+      { t: "Pay the ransom", to: "end", hp: -45, gain: "Broken promise", note: "ransom", why: "They take the money and send a key that opens half the files." } ] },
+  end: { ch: "The end", title: "", scene: "dawn", text: [], end: true }
+};
+if (typeof module !== "undefined") module.exports = { STORY, NOTES };
+</script>
+<script>
+// Hand-drawn SVG scenes, so the game needs no image files.
+const penny = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+  <path d="M-34 62h70l10-34" fill="none" stroke="#e9f2f8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 28 40-6" stroke="#e9f2f8" stroke-width="5" stroke-linecap="round"/><path d="M30-8h18" stroke="#ff8a3c" stroke-width="6" stroke-linecap="round"/>
+  <rect x="-36" y="34" width="44" height="10" rx="5" fill="#2f6f9f"/><rect x="-42" y="2" width="9" height="40" rx="4.500" fill="#2f6f9f"/>
+  <circle cx="-26" cy="72" r="13" fill="#06101b" stroke="#8fb3cc" stroke-width="4"/><circle cx="38" cy="72" r="13" fill="#06101b" stroke="#8fb3cc" stroke-width="4"/>
+  <path d="M-4 34h26v24h10" fill="none" stroke="#24435f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M-26 36c-4-34 2-50 16-50s22 16 18 50z" fill="#e8651a"/><path d="M-6-2 20 8l16-10" fill="none" stroke="#e8651a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="-8" cy="-30" r="19" fill="#c94f0c"/><circle cx="-4" cy="-29" r="13" fill="#e2b08c"/><path d="M-17-34c2-12 24-14 26 0-8-4-18-4-26 0z" fill="#4b2a1c"/>
+  <circle cx="0" cy="-28" r="1.800" fill="#1b1b1b"/><path d="M-1-22q4 2 6-1" stroke="#7c3f2a" stroke-width="1.800" fill="none" stroke-linecap="round"/></g>`;
+const stars = Array.from({ length: 46 }, (_, i) => `<circle cx="${Math.round((i * 0.618034 % 1) * 980)}" cy="${Math.round((i * i * 0.271 % 1) * 150)}" r="${i % 5 ? 1 : 1.8}" fill="#dcecf7" opacity="${.35 + (i % 4) * .15}"/>`).join("");
+const sky = (a, b) => `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="980" height="270" fill="url(#sky)"/>`;
+const aurora = `<g fill="none" stroke-linecap="round" opacity=".55"><path d="M-20 92C160 10 300 130 480 60s300-40 540 10" stroke="#3fc48d" stroke-width="26" opacity=".35"/><path d="M-20 74C180 0 320 110 500 44s300-30 520 6" stroke="#7be0b4" stroke-width="9" opacity=".6"/></g>`;
+const snow = `<path d="M0 206c150-26 300 10 480-6s330-18 500 6v64H0z" fill="#dbe9f3"/><path d="M0 232c200-16 420 14 620 0s260-6 360 4v34H0z" fill="#f4f8fb"/>`;
+const hills = `<path d="M0 210 110 130l70 46 90-74 120 96 110-60 130 66 120-84 110 70 120-40v110H0z" fill="#23425e"/>`;
+const room = `<rect width="980" height="270" fill="#17324b"/><path d="M0 224h980v46H0z" fill="#0f2437"/><path d="M0 40h980" stroke="#24486a" stroke-width="6"/>`;
+const rack = (x, hot) => `<g transform="translate(${x} 62)"><rect width="96" height="162" rx="6" fill="#0a1826" stroke="#35597a" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="10" y="${12 + i * 24}" width="76" height="16" rx="3" fill="#1c3a55"/><circle cx="20" cy="${20 + i * 24}" r="3.500" fill="${hot && i === 2 ? "#ff6b5e" : "#5fd3a0"}"/><path d="M34 ${20 + i * 24}h${28 + (i * 13) % 20}" stroke="#4f7a9c" stroke-width="3"/>`).join("")}</g>`;
+const SCENES = {
+  station: sky("#081524", "#1d4460") + stars + aurora + hills + snow +
+    `<g transform="translate(560 116)"><path d="M10 70v34M90 70v34M190 70v34M270 70v34" stroke="#6f8ea6" stroke-width="7"/><rect width="280" height="74" rx="14" fill="#c8501a"/><rect y="50" width="280" height="24" rx="10" fill="#8f3509"/>${[24, 74, 124, 174, 224].map(x => `<rect x="${x}" y="18" width="32" height="22" rx="5" fill="#ffe2a8"/>`).join("")}<path d="M236 0v-50" stroke="#dbe9f3" stroke-width="4"/><circle cx="236" cy="-52" r="5" fill="#ff6b5e"/></g>` + penny(250, 152, .95),
+  screen: room + `<g transform="translate(470 38)"><rect width="330" height="166" rx="10" fill="#06101b" stroke="#6c93b2" stroke-width="5"/><rect x="18" y="18" width="294" height="24" rx="4" fill="#b34700"/><path d="M24 64h210M24 86h260M24 108h180" stroke="#5c86a6" stroke-width="8" stroke-linecap="round"/><rect x="24" y="126" width="110" height="22" rx="5" fill="#ff8a3c"/><path d="M165 166v26M110 194h110" stroke="#6c93b2" stroke-width="8" stroke-linecap="round"/></g><rect x="400" y="204" width="480" height="14" rx="4" fill="#5b3a26"/>` + penny(270, 146, 1.05),
+  vault: room + `<g transform="translate(640 126)"><circle r="96" fill="#0a1826" stroke="#6c93b2" stroke-width="10"/><circle r="66" fill="#1c3a55" stroke="#8fb3cc" stroke-width="4"/>${[0, 45, 90, 135].map(a => `<path d="M-46 0H46" stroke="#cfe3f0" stroke-width="8" stroke-linecap="round" transform="rotate(${a})"/>`).join("")}<circle r="16" fill="#ff8a3c"/></g><g fill="#eef4f8"><path d="M420 206h86v8h-86zM428 196h80v8h-80zM416 186h84v8h-84z"/></g><rect x="446" y="168" width="28" height="18" fill="#ffe08a" transform="rotate(-6 460 177)"/>` + penny(270, 146, 1.05),
+  servers: room + rack(480) + rack(590, true) + rack(700) + rack(810) + penny(270, 146, 1.05),
+  blizzard: sky("#22384c", "#6f8ea3") + hills + snow + `<g transform="translate(760 122)"><rect y="30" width="96" height="62" fill="#c8501a"/><path d="M-10 32 48-4l58 36z" fill="#8f3509"/><rect x="36" y="52" width="24" height="40" fill="#5a1f04"/><path d="M84 6v-52" stroke="#e9f2f8" stroke-width="4"/><path d="M68-46q16 18 32 0" fill="none" stroke="#e9f2f8" stroke-width="4"/></g>` + penny(250, 156, .95) + `<g stroke="#f4f8fb" stroke-width="3" stroke-linecap="round" opacity=".7">${Array.from({ length: 40 }, (_, i) => `<path d="M${Math.round((i * 0.618034 % 1) * 980)} ${Math.round((i * i * 0.271 % 1) * 262)}l-22 7"/>`).join("")}</g>`,
+  dawn: sky("#2c4f73", "#ffb27a") + `<circle cx="650" cy="196" r="46" fill="#ffe3b0"/>` + hills + snow + penny(300, 152, .95) + `<g transform="translate(420 140)"><path d="M0 84V0" stroke="#e9f2f8" stroke-width="5"/><path d="M2 2c22-10 34 10 58 0v34c-24 10-36-10-58 0z" fill="#e8651a"/></g>`
+};
+if (typeof module !== "undefined") module.exports = { SCENES };
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id), SAVE = "pennys-quest-2027";
+  const fresh = () => ({ page: "start", hp: 100, score: 0, items: [], notes: [], solved: {}, clean: 0 });
+  let S = fresh(), stopRide = null;
+
+  const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+  const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private window: play without saving */ } };
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && STORY[s.page] && Array.isArray(s.items) && Number.isFinite(s.hp)) S = { ...fresh(), ...s }; } catch { /* start fresh */ }
+  }
+  const learn = k => { if (k && !S.notes.includes(k)) S.notes.push(k); };
+  const heal = n => { S.hp = Math.max(0, Math.min(100, S.hp + n)); };
+  const say = (kind, ...lines) => { const f = $("feedback"); f.className = kind; f.replaceChildren(...lines.filter(Boolean).map(t => el("p", { textContent: t }))); };
+
+  function stats() {
+    $("hp").textContent = S.hp; $("hp-meter").setAttribute("aria-valuenow", S.hp);
+    $("hp-fill").style.width = S.hp + "%"; $("hp-fill").className = S.hp <= 30 ? "low" : "";
+    $("score").textContent = S.score; $("notes-count").textContent = S.notes.length;
+    $("items").replaceChildren(...(S.items.length ? S.items.map(i => el("li", { textContent: i })) : [el("li", { className: "empty", textContent: "Nothing yet" })]));
+  }
+
+  function go(page) { S.page = page; save(); render(); $("story").focus({ preventScroll: true }); scrollTo({ top: 0 }); }
+
+  function continueTo(page) {
+    save(); stats();
+    if (S.hp <= 0) return lost();
+    const b = el("button", { type: "button", className: "primary", textContent: "Continue" });
+    b.onclick = () => go(page); $("choices").replaceChildren(b); b.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" });
+  }
+
+  function lost() {
+    S.hp = 0; stats(); $("activity").replaceChildren();
+    say("bad", "Penny is out of energy, and the night shift ends early.", "Every defender has a night like this. Go again from the start of this chapter with half your health.");
+    const b = el("button", { type: "button", className: "primary", textContent: "Try this chapter again" });
+    b.onclick = () => { const ch = STORY[S.page].ch, first = Object.keys(STORY).find(k => STORY[k].ch === ch); S.hp = 50; go(first); };
+    $("choices").replaceChildren(b); save();
+  }
+
+  function render() {
+    if (stopRide) { stopRide(); stopRide = null; }
+    const p = STORY[S.page];
+    $("chapter").textContent = p.ch; $("title").textContent = p.title;
+    $("scene").innerHTML = SCENES[p.scene] ? `<svg viewBox="0 0 980 270" preserveAspectRatio="xMidYMid slice">${SCENES[p.scene]}</svg>` : "";
+    $("scene").classList.toggle("hidden", !SCENES[p.scene]);
+    $("text").replaceChildren(...p.text.map(t => el("p", { textContent: t })));
+    $("activity").replaceChildren(); $("choices").replaceChildren(); $("feedback").replaceChildren(); $("feedback").className = "";
+    stats();
+    if (S.hp <= 0) return lost();
+    if (p.end) return ending();
+    if (p.puzzle) {
+      if (S.solved[S.page]) { say("good", "You've already solved this one."); return continueTo(p.next); }
+      return PUZZLES[p.puzzle.type](p);
+    }
+    $("choices").replaceChildren(...p.choices.filter(c => (!c.need || S.items.includes(c.need)) && (!c.unless || !S.items.includes(c.unless))).map(c => {
+      const b = el("button", { type: "button", className: "choice", textContent: c.t });
+      b.onclick = () => {
+        if (c.hp) heal(c.hp); if (c.gain && !S.items.includes(c.gain)) S.items.push(c.gain); learn(c.note);
+        if (!c.why) return go(c.to);
+        say(c.hp < 0 ? "bad" : "good", c.why, c.hp ? `Health ${c.hp > 0 ? "+" : "−"}${Math.abs(c.hp)}` : "", c.gain ? `Added to backpack: ${c.gain}` : "");
+        S.page = S.hp > 0 ? c.to : S.page; continueTo(c.to);
+      };
+      return b;
+    }));
+  }
+
+  // tries = wrong answers before this one
+  function solved(p, tries, extra) {
+    const pts = Math.max(25, 100 - tries * 25); S.score += pts; S.solved[S.page] = pts; learn(p.note);
+    if (!tries) { heal(5); S.clean++; }
+    say("good", extra, `+${pts} points${tries ? "" : ", and +5 health for getting it first time"}.`, p.note ? `New field note: ${NOTES[p.note][0]}` : "");
+    $("activity").querySelectorAll("button,input").forEach(b => { b.disabled = true; });
+    S.page = p.next; continueTo(p.next);
+  }
+  function missed(text) { heal(-5); stats(); save(); if (S.hp <= 0) { lost(); return true; } say("bad", text, "Health −5"); return false; }
+
+  const PUZZLES = {
+    pick(p) {
+      const z = p.puzzle, on = new Set(); let tries = 0;
+      const btns = z.options.map(([t], i) => { const b = el("button", { type: "button", className: "opt", textContent: t }); b.setAttribute("aria-pressed", "false");
+        b.onclick = () => { on.has(i) ? on.delete(i) : on.add(i); b.setAttribute("aria-pressed", on.has(i)); check.textContent = `Check answer (${on.size} of ${z.need} chosen)`; check.disabled = on.size !== z.need; }; return b; });
+      const check = el("button", { type: "button", className: "primary", textContent: `Check answer (0 of ${z.need} chosen)`, disabled: true });
+      check.onclick = () => {
+        const right = [...on].filter(i => z.options[i][1]).length;
+        if (right === z.need) {
+          btns.forEach((b, i) => { if (z.options[i][1]) b.classList.add("right"); b.append(el("small", { textContent: z.options[i][2] })); });
+          return solved(p, tries, "That's all of them.");
+        }
+        tries++; missed(`${right} of your ${z.need} ${right === 1 ? "is" : "are"} right. Change your choices and check again.`);
+      };
+      $("activity").replaceChildren(el("div", { className: "options " + (z.style || "") }, ...btns), check);
+    },
+    one(p) {
+      let tries = 0;
+      const btns = p.puzzle.options.map(([t, ok, why]) => { const b = el("button", { type: "button", className: "opt", textContent: t });
+        b.onclick = () => { b.append(el("small", { textContent: why })); b.classList.add(ok ? "right" : "wrong"); b.disabled = true; if (ok) solved(p, tries, why); else { tries++; missed(why); } }; return b; });
+      $("activity").replaceChildren(el("div", { className: "options" }, ...btns));
+    },
+    cipher(p) {
+      const { shift, plain } = p.puzzle, move = (s, n) => s.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 65 + n + 26) % 26 + 65)), coded = move(plain, shift);
+      let tries = 0; const out = el("div", { className: "cipher", textContent: coded }), num = el("b", { textContent: "0" });
+      const r = el("input", { type: "range", min: 0, max: 25, value: 0, id: "shift" });
+      r.oninput = () => { num.textContent = r.value; out.textContent = move(coded, -r.value); };
+      const go = el("button", { type: "button", className: "primary", textContent: "This is the message" });
+      go.onclick = () => +r.value === shift ? solved(p, tries, `Unscrambled with a shift of ${shift}.`) : (tries++, missed("That still isn't English. Keep moving the slider."));
+      $("activity").replaceChildren(out, el("div", { className: "slide" }, el("label", { htmlFor: "shift", textContent: "Shift back by" }), r, num), go);
+    },
+    order(p) {
+      const right = p.puzzle.steps, list = [2, 0, 4, 1, 3].map(i => right[i]); let tries = 0;
+      const ul = el("ol", { className: "steps" });
+      const draw = focus => { ul.replaceChildren(...list.map((t, i) => {
+        const mk = (d, label, sign) => { const b = el("button", { type: "button", className: "plain", textContent: sign, disabled: i + d < 0 || i + d >= list.length }); b.setAttribute("aria-label", `${label}: ${t}`); b.dataset.d = d; b.onclick = () => { [list[i], list[i + d]] = [list[i + d], list[i]]; draw([i + d, d]); }; return b; };
+        return el("li", {}, el("span", { textContent: t }), mk(-1, "Move up", "↑"), mk(1, "Move down", "↓")); }));
+        if (focus) { const bs = [...ul.children[focus[0]].querySelectorAll("button")]; (bs.find(b => +b.dataset.d === focus[1] && !b.disabled) || bs.find(b => !b.disabled)).focus(); } };
+      draw();
+      const check = el("button", { type: "button", className: "primary", textContent: "Check the order" });
+      check.onclick = () => { const ok = list.map((t, i) => t === right[i]); [...ul.children].forEach((li, i) => { li.className = ok[i] ? "right" : "wrong"; });
+        if (ok.every(Boolean)) return solved(p, tries, "That's the order professionals use."); tries++; missed(`${ok.filter(Boolean).length} of ${right.length} are in the right place.`); };
+      $("activity").replaceChildren(ul, check);
+    },
+    ride(p) {
+      const W = 900, H = 260, G = 206, LEN = 30, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const cv = el("canvas", { width: W, height: H, tabIndex: 0 }); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Penny's scooter crossing the ice. Press Space to jump.");
+      const start = el("button", { type: "button", className: "primary", textContent: "Start riding" }), skip = el("button", { type: "button", className: "plain", textContent: "Take the tunnel instead" }), info = el("span");
+      $("activity").replaceChildren(cv, el("div", { className: "ride-bar" }, start, skip, info));
+      const c = cv.getContext("2d"); let run = false, raf = 0, last = 0, t = 0, y = 0, v = 0, hits = 0, safe = 0, next = 1.6, ridges = [];
+      const img = new Image(); img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="110" height="144" viewBox="-50 -54 104 142">${penny(0, 0)}</svg>`);
+      const draw = () => {
+        const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#22384c"); g.addColorStop(1, "#7f9db1"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        c.fillStyle = "#33536c"; for (let i = 0; i < 6; i++) { const x = ((i * 220 - (calm ? 0 : t * 40)) % 1320 + 1320) % 1320 - 200; c.beginPath(); c.moveTo(x, G); c.lineTo(x + 110, 110 + (i % 3) * 22); c.lineTo(x + 230, G); c.fill(); }
+        c.fillStyle = "#f4f8fb"; c.fillRect(0, G, W, H - G); c.fillStyle = "#5aa3cf";
+        ridges.forEach(r => { c.beginPath(); c.moveTo(r.x, G + 2); c.lineTo(r.x + r.w / 2, G - r.h); c.lineTo(r.x + r.w, G + 2); c.fill(); });
+        if (!(safe > 0 && Math.floor(safe * 8) % 2) && img.complete) c.drawImage(img, 90, G - 84 - y, 68, 89);
+        c.fillStyle = "#10263c"; c.fillRect(20, 18, W - 40, 8); c.fillStyle = "#ff8a3c"; c.fillRect(20, 18, (W - 40) * Math.min(1, t / LEN), 8);
+      };
+      const jump = () => { if (run && y === 0) v = 640; };
+      const frame = now => {
+        const dt = Math.min(.034, (now - last) / 1000 || 0); last = now; t += dt; safe -= dt;
+        v -= 1650 * dt; y = Math.max(0, y + v * dt); if (y === 0 && v < 0) v = 0;
+        if (t > next && t < LEN - 2) { ridges.push({ x: W, w: 34, h: 26 + Math.random() * 18 }); next = t + 1.25 + Math.random() * 1.1; }
+        const sp = 330 + t * 5; ridges.forEach(r => { r.x -= sp * dt; }); ridges = ridges.filter(r => r.x > -60);
+        if (safe <= 0 && ridges.some(r => r.x < 146 && r.x + r.w > 104 && y < r.h - 6)) { hits++; safe = 1.2; heal(-5); stats(); info.textContent = `Bumps: ${hits}`; if (S.hp <= 0) { stop(); return lost(); } }
+        draw(); if (t >= LEN) { stop(); return done(); } raf = requestAnimationFrame(frame);
+      };
+      const key = e => { if (run && (e.code === "Space" || e.code === "ArrowUp")) { e.preventDefault(); jump(); } };
+      const stop = () => { run = false; cancelAnimationFrame(raf); removeEventListener("keydown", key); };
+      const done = () => { const pts = Math.max(25, 100 - hits * 15); S.score += pts; S.solved[S.page] = pts; $("activity").querySelectorAll("button").forEach(b => { b.disabled = true; });
+        say("good", hits ? `Penny reaches the hut with ${hits} ${hits === 1 ? "bump" : "bumps"}.` : "A perfect run. Penny arrives without a scratch.", `+${pts} points.`); S.page = p.next; continueTo(p.next); };
+      start.onclick = () => { run = true; start.disabled = true; skip.disabled = true; last = performance.now(); addEventListener("keydown", key); cv.focus({ preventScroll: true }); raf = requestAnimationFrame(frame); };
+      skip.onclick = () => go(p.next); cv.onpointerdown = jump; img.onload = draw; draw(); stopRide = stop;
+    }
+  };
+
+  function ending() {
+    const max = Object.values(STORY).filter(p => p.puzzle && p.puzzle.type !== "ride").length * 100, share = S.score / max, paid = S.items.includes("Broken promise"), kept = S.items.includes("Tested offline backup");
+    const [title, text] = paid ? ["A costly dawn", "The station survives, but half the research has to be repeated and the attackers know Aurora pays. Penny starts writing the plan she wishes she'd had."]
+      : kept && share >= .85 && S.hp >= 60 ? ["Guardian of Aurora Station", "The sun edges over the ice for the first time in months. Dr. Okafor presses send, and the breakthrough reaches hospitals around the world. Nobody there will ever know how close it was. Penny does."]
+      : ["The research is safe", "It was a long night, but the trial data is whole and on its way to the people who need it. Penny parks the scooter, pours a coffee and begins the list of what to fix next."];
+    $("title").textContent = title; $("text").replaceChildren(el("p", { textContent: text }));
+    const row = (a, b) => [el("dt", { textContent: a }), el("dd", { textContent: b })];
+    $("activity").replaceChildren(el("div", { className: "result" }, el("dl", {}, ...row("Score", String(S.score)), ...row("Health left", String(S.hp)), ...row("Solved first time", `${S.clean} of ${max / 100}`), ...row("Field notes found", `${S.notes.length} of ${Object.keys(NOTES).length}`))));
+    const a = el("button", { type: "button", className: "primary", textContent: "Read your field notes" }), b = el("button", { type: "button", className: "choice", textContent: "Play again and choose differently" });
+    a.onclick = openNotes; b.onclick = () => { S = fresh(); go("start"); }; $("choices").replaceChildren(a, b);
+  }
+
+  function openNotes() {
+    $("notes-list").replaceChildren(...(S.notes.length ? S.notes.map(k => el("div", { className: "note" }, el("h3", { textContent: NOTES[k][0] }), el("p", { textContent: NOTES[k][1] }), el("small", { textContent: `Security+ topic: ${NOTES[k][2]}` }))) : [el("p", { textContent: "Penny writes down what she learns here. Solve a challenge to get your first note." })]));
+    $("notes").showModal();
+  }
+  $("notes-btn").onclick = openNotes;
+  $("restart").onclick = () => { if (S.page === "start" || confirm("Start over? This clears your progress.")) { S = fresh(); go("start"); } };
+  load(); render();
+})();
+</script>
+</body>
+</html>
