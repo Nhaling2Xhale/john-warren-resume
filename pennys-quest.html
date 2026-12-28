@@ -100,6 +100,7 @@ button:disabled{cursor:default}
 // Choice fields: t = button text, to = next page, hp = health change, why = lesson shown after choosing,
 //                gain = item added, need = item required to see the choice, unless = item that hides it
 const NOTES = {
+  access: ["Least privilege and offboarding", "Least privilege means giving people only the access their work needs, only while they need it. Offboarding closes access when someone leaves. Disable accounts, end active sessions and revoke other ways in. Keep logs and compare times, devices and actions. An account name alone cannot identify the person using it.", "General Security Concepts"],
   phishing: ["Phishing", "A message that pretends to be someone you trust. Check the real sender address, where links lead, and whether it is rushing you.", "Threats, Vulnerabilities & Mitigations"],
   report: ["Report, don't just delete", "Deleting a phishing message protects one person. Reporting it protects everyone else who received it.", "Security Operations"],
   mfa: ["Phishing-resistant sign-in", "A hardware security key or passkey checks the site's real address before it signs you in, so a fake page gets nothing it can use. Codes and prompts can be tricked out of people.", "General Security Concepts"],
@@ -112,7 +113,10 @@ const NOTES = {
   segment: ["Segmentation", "Splitting a network into zones can limit how far a break-in spreads.", "Security Architecture"],
   incident: ["Incident response", "Prepare, detect and analyze, contain, eradicate, recover, then learn. If you recover before you eradicate, the attacker may regain access.", "Security Operations"],
   verify: ["Vulnerability management", "A vulnerability is a weakness someone could use. Track it until a fresh check on the right machine confirms the fix. If reports stop, keep the case open. Look at who can reach the machine, who is using the weakness and what they could harm.", "Security Operations"],
-  ransom: ["Paying a ransom", "Payment buys a promise from a criminal. Files may stay locked or be leaked anyway, and paying can also cause legal trouble.", "Security Program Management & Oversight"]
+  callback: ["Business email compromise", "A crook can imitate a supplier or use a real mailbox to divert a payment. Pause the payment. Call a trusted contact using a number you had before the message. Check the order and the account. Separation of duties means one person prepares the payment and another checks and approves it.", "General Security Concepts"],
+  ransom: ["Paying a ransom", "Payment buys a promise from a criminal. Files may stay locked or be leaked anyway, and paying can also cause legal trouble.", "Security Program Management & Oversight"],
+  inventory: ["Know the device and its boundaries","An asset record says what a device is, who owns it and how it is used. Verify identity, limit permissions and record activity; they are different checks. A separate network zone limits unnecessary paths. Test and preserve an approved way to keep service available.","Security Architecture"],
+  changeback: ["Change safely, recover deliberately","A change needs accountability, approval, a planned time, an impact check, test criteria, a known-good way back and an outcome record. Stop and recover when a required check fails; verify service afterward. Record an unsuccessful change honestly and assign the remaining work. A tested restore is stronger evidence than a backup label alone.","General Security Concepts"],
 };
 
 const STORY = {
@@ -252,7 +256,134 @@ const STORY = {
     text: ["At 03:24 the crew gets the supply desk reporting again. The first repair failed. The warning pops right back up.",
            "This time the crew fixes the weakness and runs the same test again. It confirms strangers can no longer change orders. Penny records the result and closes the case.",
            "She leaves a job for the morning crew. Fix and test the spare before it goes back online. Then she adds a reminder for herself. “Show missing reports on the list, too.”"],
-    choices: [{ t: "Hand over to the morning shift", to: "end" }] },
+    choices: [{ t: "Check the supply inbox before handover", to: "twins" }] },
+  twins: { ch: "Chapter 8 · The extra crate", title: "Two copies of order 41", scene: "screen",
+    text: ["At 03:32 the printer beside the cook spits out the same supply order twice. The cook lays the pages side by side. “I liked this one better the first time.”",
+           "03:26 · Order 41. Six crates of fresh eggs. Payment to the usual account ending in 1182.",
+           "03:31 · Order 41, revised. Seven crates of fresh eggs. Payment to a new account ending in 9044. “Please pay before takeoff. Any questions, call my direct line below. Mo.”",
+           "Both emails show Mo's name. Both have the little picture of a hen in flying goggles. Even the spelling mistake in the footer is the same."],
+    choices: [{ t: "Put the payment on hold", to: "callback" }] },
+  callback: { ch: "Chapter 8 · The extra crate", title: "Which number would you trust?", scene: "servers", note: "callback",
+    text: ["Penny finds Mo's number in the supplier book. She's used it for two winters. The direct line in the second email is new.",
+           "“I can enter the payment,” says Kit, the accounts clerk. “Rae's on duty to check and approve it. I hate waking her for one crate.”",
+           "“It's a very expensive crate,” says Penny. “It appears to come with a bank.”",
+           "How should they check the count and the account before any money moves?"],
+    puzzle: { type: "one", hint: "Imagine a stranger wrote the second email. Which phone would ring at Mo's desk? Who could catch a mistake by Kit?", options: [
+      ["Call the new direct line. Have Kit enter the confirmed details and Rae check and approve.", false, "The person who wrote the email chose that number. A thief could answer as Mo and confirm every word."],
+      ["Call Mo from the supplier book. Have Kit enter the confirmed details and Rae check and approve.", true, "The book gives Penny a way to reach Mo outside the email. With two people handling payment, Rae can catch a mistake before money leaves."],
+      ["Call Mo from the supplier book. Have Kit enter and approve the payment, then tell Rae.", false, "That call checks the request. But Kit could still type a wrong digit and send the money before Rae sees it."],
+      ["Reply to Mo in the original email thread. Have Kit enter the details and Rae check and approve.", false, "Someone with access to Mo's mailbox could answer even an old thread. Two careful readers could get the same false reply."] ] }, next: "mo" },
+  mo: { ch: "Chapter 8 · The extra crate", title: "The hen is genuine", scene: "station",
+    text: ["Penny dials the number in the book. “Mo, can you read me order 41 and the last four digits for payment?”",
+           "“Six crates. One one eight two. Why? Have you run out already?”",
+           "Mo sent no revision. Penny keeps both emails and reports the attempted fraud. It's called business email compromise. Someone posing as a trusted contact tried to steer a real payment into another account.",
+           "Kit enters one payment. Rae checks it against the order and Penny's call record before approving it. That's separation of duties. Neither clerk can send money alone.",
+           "The plane is ready. The cook has one spare seat on the little tractor. Penny can help unload or stay to brief the morning crew."],
+    choices: [{ t: "Ride out with the cook", to: "unload" }, { t: "Stay and brief the morning crew", to: "brief" }] },
+  unload: { ch: "Chapter 8 · The extra crate", title: "Precious cargo", scene: "dawn",
+    text: ["Penny and the cook count six crates coming down the ramp. Penny signs the delivery slip and straps the last crate into her seat for the trip back.",
+           "She walks beside the tractor. The eggs get a blanket."],
+    choices: [{ t: "Join the crew for breakfast", to: "tray" }] },
+  brief: { ch: "Chapter 8 · The extra crate", title: "The morning lesson", scene: "screen",
+    text: ["Penny gives the early shift both copies. A new clerk circles the changed account. Then she crosses out the direct line and reaches for the supplier book.",
+           "“Good,” says Penny. “You're ready.” The clerk turns the page. “What's the number for coffee?”"],
+    choices: [{ t: "Join the crew for breakfast", to: "tray" }] },
+  tray: { ch: "Chapter 9 · The spare plate", title: "Breakfast for thirteen", scene: "station",
+    text: ["The cook cracks the last egg into a pan. Twelve people sit at the long table. A thirteenth plate waits by the hatch, two eggs sunny side up, with a little hill of pepper between them.",
+           "“That's how Jules likes them,” says Penny. “Didn't she fly home on Friday?”",
+           "“She did. But she just ordered breakfast.” The cook tears a strip off the kitchen printer. “And according to this, she's still on duty in the store room.”",
+           "Kit puts down his fork. “Could Jules have sent that email about the extra crate?”"],
+    choices: [{ t: "Check the crew list and the kitchen log", to: "access" }] },
+  access: { ch: "Chapter 9 · The spare plate", title: "What does the ticket prove?", scene: "screen", note: "access",
+    text: ["Friday, 16:00 · Jules signed out for good. Her job was to count crates against the delivery list. She only needed to read it.",
+           "Today, 03:48 · Kitchen tablet 2 sent a breakfast order using Jules's account. The log records no new sign-in this morning.",
+           "Penny checks the account. Still active. It can read deliveries, change orders and edit supplier bank details. Every store room clerk gets those same permissions.",
+           "The duty officer is ready to help. What should they do?"],
+    puzzle: { type: "one", hint: "Who needs access today? Could a tablet still be signed in from Friday? Think about what the log actually records.", options: [
+      ["Close Jules's access and report that she tried to divert the payment.", false, "The ticket links an account to breakfast. It says nothing about who sent the email. Even the person holding the tablet is still a mystery."],
+      ["Give all the clerks, including Jules, read-only access to deliveries.", false, "Reading deliveries fits the current clerks' job. Jules has left. Even a read-only account would let someone see private deliveries after her last shift."],
+      ["Disable Jules's account, end its sessions, keep the logs and review the clerks' permissions.", true, "That closes the way in, including devices already signed in. The logs can help explain the order while the crew fixes the extra permissions for everyone."],
+      ["Keep the account open until the next order reveals who's using it.", false, "While you wait, someone could change a supplier's bank details. You can investigate past activity with the saved logs after closing access."] ] }, next: "session" },
+  session: { ch: "Chapter 9 · The spare plate", title: "A very long Friday", scene: "servers",
+    text: ["The officer disables the account and signs it out everywhere. She checks the rest of Jules's offboarding list. The door badge was returned and remote access was removed. Someone missed the supply system.",
+           "Penny saves the logs. Friday, 15:52. Jules's account signed in on tablet 2. Today's breakfast used that same session, the connection that kept the tablet signed in.",
+           "“I tapped ‘usual’ this morning,” says the cook. “I thought it meant mine.”",
+           "Penny writes down what they found. The payment email stays under investigation. She and the officer give current counters just enough access to read deliveries. That's least privilege.",
+           "Before breakfast gets cold, Penny has time to check one fix herself."],
+    choices: [{ t: "Try the kitchen tablet with the cook", to: "hatch" }, { t: "Check a delivery with the new clerk", to: "counter" }] },
+  hatch: { ch: "Chapter 9 · The spare plate", title: "The usual", scene: "screen",
+    text: ["The cook taps ‘usual’ again. This time the tablet asks him to sign in. The officer confirms the old session is closed.",
+           "“So what is your usual?” asks Penny. The cook reaches past the eggs for a jar of pickles."],
+    choices: [{ t: "Pass the pickles", to: "gauge" }] },
+  counter: { ch: "Chapter 9 · The spare plate", title: "Six for six", scene: "station",
+    text: ["The new clerk signs in and reads out six crates. Penny counts six empty boxes. The officer checks the permissions with them. The clerk can see the list and can't change orders or bank details.",
+           "“Now,” says the clerk, balancing the boxes on her head, “can we do something about my job description?”"],
+    choices: [{ t: "Take the top three boxes", to: "gauge" }] },
+  gauge: { ch: "Chapter 10 · The missing sticker", title: "Lost property", scene: "station",
+    text: ["Kit wheels a trolley up to the breakfast table. “Has anybody here lost a thermometer?”",
+           "“I've been waiting six weeks for that,” says Nell, the weather engineer. “Where was it?”",
+           "“On the shelf marked ‘Spare’.” Kit turns the thermometer round. There's a patch of glue where the sticker ought to be. Someone's written ‘Spare’ on it.",
+           "Nell wants it ready for the morning flight. The old one is still sending readings, so she leaves the new one unplugged. Penny gets the station's list of equipment, the inventory."],
+    choices: [{ t: "Look at the inventory card", to: "tag" }] },
+  tag: { ch: "Chapter 10 · The missing sticker", title: "Is this Nell's?", scene: "screen", note: "inventory",
+    text: ["W-12 · Weather team. On the roof. Last reading a minute ago.",
+           "W-13 · Replacement for W-12. Delivery approved. The spaces for the owner's name and the number stamped on the case are empty.",
+           "“I need it to send the temperature to that one desk,” says Nell. “The pilot rings me there before takeoff.”",
+           "The workshop has a copy of the desk set up for tests. Nothing on that bench can reach the rest of the station. How should Penny get the spare ready?"],
+    puzzle: { type: "one", hint: "What would settle whose spare this is? Where can Nell try it without risking the readings the pilot needs?", options: [
+      ["Check the number and owner. Try the spare on the office network.", false, "The paperwork checks out. But a fault in the spare could reach the office before Nell even sees a reading."],
+      ["Check the number and owner. Try the spare on the separate bench.", true, "Nell can match the case to the order and sign for it. On the bench she can test what it can reach while W-12 keeps reporting."],
+      ["Check the number and owner. Try the spare in place of the old one.", false, "If the spare misses a reading, so does Nell. There's a flight due and a working thermometer on the roof."],
+      ["Check the make and model. Try the spare on the separate bench.", false, "Good place to test it. But two spares of the same model look alike. Which one did Nell order, and who's responsible for it?"] ] }, next: "admitted" },
+  admitted: { ch: "Chapter 10 · The missing sticker", title: "Nell signs for a thermometer", scene: "servers",
+    text: ["The number on the case matches Nell's order. Penny fills in the number, the owner and the job. W-13 will send temperatures to the weather desk.",
+           "On the separate bench, Nell checks the settings against the approved list. The test desk makes the spare prove it's W-13. That's authentication.",
+           "“And what can it do once it's in?” asks Penny. Nell shows her the one thing it's allowed to do. Send readings to that desk. That's authorization.",
+           "Penny writes down who ran the test and which device signed in. Nell sticks a label over the glue. “Bench only. Waiting for approval.”"],
+    choices: [{ t: "Watch the bench test", to: "bench" }, { t: "Update the station map", to: "chart" }] },
+  bench: { ch: "Chapter 10 · The missing sticker", title: "A warm spell", scene: "servers",
+    text: ["Nell cups the tip of the thermometer in her hand. The reading at the test desk climbs six degrees.",
+           "She tries the copies of the office and lab on the bench. Neither gets a thing. Penny adds all three results to the test record. Keeping track of who did what is called accounting.",
+           "“How's the weather?” Kit calls from the door. “Quite mild in my left mitten,” says Nell."],
+    choices: [{ t: "Take the results to the morning change review", to: "frost" }] },
+  chart: { ch: "Chapter 10 · The missing sticker", title: "One line on the map", scene: "station",
+    text: ["Kit lends Penny a ruler. She draws a dotted line from W-13 to the weather desk and writes ‘Waiting for approval’. W-12 keeps its solid line.",
+           "Nell brings the test sheet. Readings reached the copy of the weather desk. The bench blocked both the office and the lab. Penny files the results with Nell's name and the time. Keeping track of who did what is called accounting.",
+           "Kit looks at the ruler. “You could have done that with the short one.”"],
+    choices: [{ t: "Take the results to the morning change review", to: "frost" }] },
+  frost: { ch: "Chapter 11 · Back to the last good minute", title: "A minute on the phone", scene: "station",
+    text: ["“Can I have a reading every minute till we leave?” asks the pilot. Nell tucks the phone under her chin. “You've picked a good morning to ask.”",
+           "The duty officer checks the bench results with Nell. A gap could delay the flight. They keep W-12 running and Kit takes a pencil and a seat beside its dial.",
+           "The officer signs the plan. Nell has from 04:10 to 04:20 to try W-13 at the real desk. They've practiced putting the old settings back if any check fails. That's their backout plan.",
+           "04:10 · W-13 sends minus eighteen. Kit has minus eighteen too.",
+           "04:11 · Kit writes minus nineteen. The time beside W-13's reading still says 04:10."],
+    choices: [{ t: "Open the change record", to: "rollback" }] },
+  rollback: { ch: "Chapter 11 · Back to the last good minute", title: "The second minute", scene: "screen", note: "changeback",
+    text: ["“Minus nineteen,” Nell tells the pilot, reading Kit's slip. She passes Penny the signed plan.",
+           "Nell's checks · A fresh, accurate reading every minute. A warning when she tries the alarm. No way through to the office or lab.",
+           "If any check fails · Stop the trial. Put back the settings Nell saved and tested with W-12. Keep calling in readings from the old dial until the desk checks out.",
+           "Kit has another slip ready. What should Penny ask Nell to do?"],
+    puzzle: { type: "one", hint: "Look at the time beside the first reading. How will Nell know the desk is getting fresh ones again?", options: [
+      ["Keep calling in readings. Give W-13 another minute and log the delay.", false, "Kit has the pilot covered. But W-13 already missed a minute. Nell agreed to stop at the first failed check."],
+      ["Keep calling in readings. Open a second route and log the result.", false, "A missing reading doesn't tell Nell where it went. A second route goes beyond what the officer approved."],
+      ["Keep calling in readings. Put W-12 back, test it and log the result.", true, "Kit keeps the pilot up to date while Nell follows the plan. Fresh readings at the desk will show whether it worked."],
+      ["Keep calling in readings. Put W-12 back and log the desk as working.", false, "The settings might be back. The desk could still be showing yesterday's weather. Nell needs to see it pass the checks."] ] }, next: "restored" },
+  restored: { ch: "Chapter 11 · Back to the last good minute", title: "The last good minute", scene: "servers",
+    text: ["The officer calls a halt. Nell disconnects W-13 and puts back the settings she tested with W-12. Kit keeps passing her slips.",
+           "04:14, 04:15, 04:16. Three fresh readings at the desk. All three match Kit's slips. The test alarm sounds. The office and lab are still out of reach.",
+           "“Can I have my hand back?” asks Kit. Nell takes the pencil.",
+           "Penny clips the slips to the plan and tells the morning crew. “W-12 is back on the desk. W-13 missed its second reading. It's on hold. Nell will look into it and report back tomorrow at nine.”"],
+    choices: [{ t: "Sign the change record", to: "logbook" }, { t: "Check the weather log with the engineer", to: "rounds" }] },
+  logbook: { ch: "Chapter 11 · Back to the last good minute", title: "Two ticks", scene: "screen",
+    text: ["The officer runs a finger down the form. “Did we get the new one working?” Penny ticks No. “Did we get the old one working again?” Penny ticks Yes.",
+           "She signs beside the three readings and the test results. Under ‘Follow up’ she writes ‘Nell, tomorrow, 09:00’.",
+           "“First time I've filled one of these in,” says Penny, “and been pleased to have two questions.”"],
+    choices: [{ t: "Join the crew for the morning handover", to: "end" }] },
+  rounds: { ch: "Chapter 11 · Back to the last good minute", title: "The last slip", scene: "dawn",
+    text: ["Penny holds Kit's last slip beside the weather log. Same minute, same minus nineteen. She and Nell sign at the bottom.",
+           "On the shelf, W-13 has a new sticker. ‘On hold. Missed a reading. Nell, tomorrow at nine.’",
+           "Kit wheels the empty trolley past. “Anybody here lost a pencil?”"],
+    choices: [{ t: "Join the crew for the morning handover", to: "end" }] },
   end: { ch: "The end", title: "", scene: "dawn", text: [], end: true }
 };
 if (typeof module !== "undefined") module.exports = { STORY, NOTES };
@@ -304,7 +435,8 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   const validInt = (n, low, high) => Number.isSafeInteger(n) && n >= low && n <= high;
   const allPuzzlePages = Object.keys(STORY).filter(puzzleExists);
   const maxScore = allPuzzlePages.length * 100;
-  const maxClean = allPuzzlePages.filter(securityPuzzle).length;
+  const required = allPuzzlePages.filter(securityPuzzle);
+  const maxClean = required.length;
   const allowedItems = new Set(Object.values(STORY).flatMap(p => (p.choices || []).flatMap(c => [c.gain, c.need, c.unless].filter(Boolean))));
   const uniqueKnown = (arr, known) => Array.isArray(arr) ? [...new Set(arr.filter(x => typeof x === "string" && known(x)))] : [];
   function migrateSave(s) {
@@ -337,7 +469,7 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     result.clean = validInt(s.clean, 0, maxClean) ? s.clean : Object.entries(result.solved).filter(([id, pts]) => securityPuzzle(id) && pts === 100).length;
     const p = STORY[result.page];
     // Older saves paused on the ransom explanation just before the ending.
-    const pending = result.page === "final" && s.pending?.to === "end" ? { ...s.pending, to: "watch" } : s.pending;
+    const pending = result.page === "final" && s.pending?.to === "end" ? { ...s.pending, to: "watch" } : (["hatch", "counter"].includes(result.page) && s.pending?.to === "end") ? { ...s.pending, to: "gauge" } : s.pending;
     if (isRecord(pending) && pageExists(pending.to) && Array.isArray(pending.lines) && pending.lines.every(x => typeof x === "string") &&
         (p.puzzle ? p.next === pending.to : (p.choices || []).some(c => c.to === pending.to))) {
       result.pending = { to: pending.to, kind: ["good", "bad"].includes(pending.kind) ? pending.kind : "", lines: pending.lines.slice(0, 12).map(x => x.slice(0, 1000)) };
@@ -598,8 +730,9 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   };
 
   function ending() {
-    // Finished games from the six-chapter version keep their original denominator.
-    const max = (maxClean - (S.solved.verify ? 0 : 1)) * 100;
+    // The original six puzzles shipped together. Later chapters append one each in story order.
+    const last = required.findLastIndex(id => S.solved[id]);
+    const max = Math.max(6, last + 1) * 100;
     const share = Object.entries(S.solved).filter(([k]) => STORY[k] && STORY[k].puzzle && STORY[k].puzzle.type !== "ride").reduce((a, [, v]) => a + v, 0) / max, paid = S.items.includes("Broken promise"), kept = S.items.includes("Tested offline backup");
     const [title, text] = paid ? ["A costly dawn", "The station survives, but half the research has to be repeated and the attackers know Aurora pays. Penny starts writing the plan she wishes she'd had."]
       : kept && share >= .85 && S.hp >= 60 ? ["Guardian of Aurora Station", "The sun edges over the ice for the first time in months. Dr. Okafor presses send, and the breakthrough reaches hospitals around the world. Nobody there will ever know how close it was. Penny does."]
