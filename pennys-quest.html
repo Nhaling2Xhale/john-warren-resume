@@ -62,7 +62,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 
 .recap-lead{margin:12px 0 6px}.recap{margin:0;padding-left:20px}
 button:disabled{cursor:default}
 .steps li .mark{font-size:.85rem;font-weight:600;white-space:nowrap}.steps li.right .mark{color:var(--good)}.steps li.wrong .mark{color:var(--bad)}
-.choice,.opt{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start}.opt small{flex:1 0 100%;margin-left:38px}.choice:disabled .num,.opt:disabled .num{opacity:.7}.opt .opt-text{flex:1;min-width:0}.num{flex:none;display:inline-grid;place-items:center;min-width:26px;height:26px;margin-top:1px;border-radius:6px;background:#e8f0f6;color:var(--soft);font-size:.85rem;font-weight:700;border:1px solid var(--line)}
+.choice,.opt{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start}.opt small{flex:1 0 calc(100% - 38px);margin-left:38px}.choice:disabled .num,.opt:disabled .num{opacity:.7}.opt .opt-text{flex:1;min-width:0}.num{flex:none;display:inline-grid;place-items:center;min-width:26px;height:26px;margin-top:1px;border-radius:6px;background:#e8f0f6;color:var(--soft);font-size:.85rem;font-weight:700;border:1px solid var(--line)}
 @media(forced-colors:active){.num{border-color:ButtonText}}
 </style>
 </head>
@@ -111,6 +111,7 @@ const NOTES = {
   patch: ["Risk-based patching", "The highest severity score isn't always the biggest risk. Ask: is it being exploited now, can attackers reach it, and what does it protect?", "Threats, Vulnerabilities & Mitigations"],
   segment: ["Segmentation", "Splitting a network into zones can limit how far a break-in spreads.", "Security Architecture"],
   incident: ["Incident response", "Prepare, detect and analyze, contain, eradicate, recover, then learn. If you recover before you eradicate, the attacker may regain access.", "Security Operations"],
+  verify: ["Vulnerability management", "A vulnerability is a weakness someone could use. Track it until a fresh check on the right machine confirms the fix. If reports stop, keep the case open. Look at who can reach the machine, who is using the weakness and what they could harm.", "Security Operations"],
   ransom: ["Paying a ransom", "Payment buys a promise from a criminal. Files may stay locked or be leaked anyway, and paying can also cause legal trouble.", "Security Program Management & Oversight"]
 };
 
@@ -216,10 +217,42 @@ const STORY = {
   final: { ch: "Chapter 6 · Midnight", title: "The ransom note", scene: "vault",
     text: ["One lab screen turns red: “Your research is locked. Pay by dawn.” Dr. Okafor looks at Penny. “Tell me we have a way out.”"],
     choices: [
-      { t: "Restore from the tested offline backup", to: "end", need: "Tested offline backup", why: "Every file comes back. The ransom note is now just a rude picture." },
-      { t: "Use the detector to find and stop the attack", to: "end", need: "Midnight detector", hp: -10, why: "It catches the attack halfway. You save most of the files and rebuild the rest by hand." },
-      { t: "Rebuild from scattered copies, all night long", to: "end", hp: -30, why: "It works, just. Next time you'll have a backup you've tested." },
-      { t: "Pay the ransom", to: "end", hp: -45, gain: "Broken promise", note: "ransom", why: "They take the money and send a key that opens half the files." } ] },
+      { t: "Restore from the tested offline backup", to: "watch", need: "Tested offline backup", why: "Every file comes back. The ransom note is now just a rude picture." },
+      { t: "Use the detector to find and stop the attack", to: "watch", need: "Midnight detector", hp: -10, why: "It catches the attack halfway. You save most of the files and rebuild the rest by hand." },
+      { t: "Rebuild from scattered copies, all night long", to: "watch", hp: -30, why: "It works, just. Next time you'll have a backup you've tested." },
+      { t: "Pay the ransom", to: "watch", hp: -45, gain: "Broken promise", note: "ransom", why: "They take the money and send a key that opens half the files." } ] },
+  watch: { ch: "Chapter 7 · The missing warning", title: "Two warnings vanish", scene: "screen",
+    text: ["At 03:10, as the lab team checks the files, Penny gets a call from the night desk. “Good news! We fixed two things. I think.”",
+           "The desk tracks vulnerabilities. Those are weak spots someone could use to break in. Two warnings have dropped off the list since the crew tried to fix them.",
+           "“This list only shows machines that sent a report in the last hour,” says Penny. “Let's see who wrote back.”"],
+    choices: [{ t: "Pull up the night desk reports", to: "verify" }] },
+  verify: { ch: "Chapter 7 · The missing warning", title: "What goes in the shift book?", scene: "screen", note: "verify",
+    text: ["Weather map, 03:05. A new test after the repair confirms the map now blocks the trick that let strangers change it.",
+           "Supply desk, 01:50. Last report before the repair attempt. No reply since. Its website is still open to the internet. Attackers are using this same weakness at other bases to change orders.",
+           "Spare desk, inventory checked at 03:06. Its weakness scores 9 out of 10 for how bad the damage could be. The supply desk scores 7. The spare is locked away and disconnected.",
+           "Which repair can Penny sign off on? Which desk needs help first?"],
+    puzzle: { type: "one", hint: "Find a test that finished after the repair. Then ask which desk an attacker could reach tonight.", options: [
+      ["Sign off on both repairs. Check the spare first.", false, "The supply desk fell off the list because its reports stopped. We still need a test to find out if the repair worked."],
+      ["Sign off on the map only. Check the spare first.", false, "The spare could suffer serious damage, but nobody can reach it online. Attackers are already using the flaw on sites like the supply desk."],
+      ["Sign off on the map only. Check the supply desk first.", true, "The map passed its test. The supply desk is still within reach, and the trick is already in use. Penny keeps that case open."],
+      ["Leave both repairs open. Check the supply desk first.", false, "Good call on the supply desk. Look again at the map. Its new test checked the very trick that used to work."] ] }, next: "dispatch" },
+  dispatch: { ch: "Chapter 7 · The missing warning", title: "One last delivery", scene: "servers",
+    text: ["Penny shuts off public access to the supply site while the crew checks it. The cook calls. “Our order for the next flight is due in ten minutes. Please tell me you like powdered eggs.”",
+           "The crew can take the order by radio or use paper. How should Penny keep breakfast moving?"],
+    choices: [
+      { t: "Save time by radio. Ask the pilot to read it back.", to: "radio" },
+      { t: "Take a signed list so both teams have a copy.", to: "paper" } ] },
+  radio: { ch: "Chapter 7 · The missing warning", title: "Over and out", scene: "station",
+    text: ["The pilot reads back the order. “Six crates of fresh eggs. And one penguin?” Penny hears the cook laughing. “One pumpkin. Over.”"],
+    choices: [{ t: "Check back with the repair crew", to: "retest" }] },
+  paper: { ch: "Chapter 7 · The missing warning", title: "Special delivery", scene: "station",
+    text: ["Penny clips the list to her handlebars. The flight clerk signs for six crates of fresh eggs and stamps the receipt. Penny gets a stamp on her mitten too."],
+    choices: [{ t: "Check back with the repair crew", to: "retest" }] },
+  retest: { ch: "Chapter 7 · The missing warning", title: "A reply at last", scene: "screen",
+    text: ["At 03:24 the crew gets the supply desk reporting again. The first repair failed. The warning pops right back up.",
+           "This time the crew fixes the weakness and runs the same test again. It confirms strangers can no longer change orders. Penny records the result and closes the case.",
+           "She leaves a job for the morning crew. Fix and test the spare before it goes back online. Then she adds a reminder for herself. “Show missing reports on the list, too.”"],
+    choices: [{ t: "Hand over to the morning shift", to: "end" }] },
   end: { ch: "The end", title: "", scene: "dawn", text: [], end: true }
 };
 if (typeof module !== "undefined") module.exports = { STORY, NOTES };
@@ -302,7 +335,9 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     const recovered = Math.max(0, Object.values(result.solved).reduce((a, b) => a + b, 0) - Math.max(0, result.hints.length - 1) * 10);
     result.score = validInt(s.score, 0, maxScore) ? s.score : recovered;
     result.clean = validInt(s.clean, 0, maxClean) ? s.clean : Object.entries(result.solved).filter(([id, pts]) => securityPuzzle(id) && pts === 100).length;
-    const p = STORY[result.page], pending = s.pending;
+    const p = STORY[result.page];
+    // Older saves paused on the ransom explanation just before the ending.
+    const pending = result.page === "final" && s.pending?.to === "end" ? { ...s.pending, to: "watch" } : s.pending;
     if (isRecord(pending) && pageExists(pending.to) && Array.isArray(pending.lines) && pending.lines.every(x => typeof x === "string") &&
         (p.puzzle ? p.next === pending.to : (p.choices || []).some(c => c.to === pending.to))) {
       result.pending = { to: pending.to, kind: ["good", "bad"].includes(pending.kind) ? pending.kind : "", lines: pending.lines.slice(0, 12).map(x => x.slice(0, 1000)) };
@@ -563,7 +598,9 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   };
 
   function ending() {
-    const max = Object.values(STORY).filter(p => p.puzzle && p.puzzle.type !== "ride").length * 100, share = Object.entries(S.solved).filter(([k]) => STORY[k] && STORY[k].puzzle && STORY[k].puzzle.type !== "ride").reduce((a, [, v]) => a + v, 0) / max, paid = S.items.includes("Broken promise"), kept = S.items.includes("Tested offline backup");
+    // Finished games from the six-chapter version keep their original denominator.
+    const max = (maxClean - (S.solved.verify ? 0 : 1)) * 100;
+    const share = Object.entries(S.solved).filter(([k]) => STORY[k] && STORY[k].puzzle && STORY[k].puzzle.type !== "ride").reduce((a, [, v]) => a + v, 0) / max, paid = S.items.includes("Broken promise"), kept = S.items.includes("Tested offline backup");
     const [title, text] = paid ? ["A costly dawn", "The station survives, but half the research has to be repeated and the attackers know Aurora pays. Penny starts writing the plan she wishes she'd had."]
       : kept && share >= .85 && S.hp >= 60 ? ["Guardian of Aurora Station", "The sun edges over the ice for the first time in months. Dr. Okafor presses send, and the breakthrough reaches hospitals around the world. Nobody there will ever know how close it was. Penny does."]
       : ["The research is safe", "It was a long night, but the trial data is whole and on its way to the people who need it. Penny parks the scooter, pours a coffee and begins the list of what to fix next."];
