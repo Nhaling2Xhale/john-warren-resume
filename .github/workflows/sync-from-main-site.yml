@@ -1,0 +1,40 @@
+# Keeps this backup copy in step with the main site, Nhaling2Xhale.github.io.
+# It reads the public main repo (no key needed) and pushes here with the
+# built-in GITHUB_TOKEN. Vercel and Cloudflare follow this repo.
+name: Sync from main site
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-from-main-site
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the main site's files
+        run: |
+          git clone --depth 1 https://github.com/Nhaling2Xhale/Nhaling2Xhale.github.io.git main-site
+          cp main-site/index.html main-site/pennys-quest.html .
+          rm -rf main-site
+      - name: Commit and publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add index.html pennys-quest.html
+          if git diff --cached --quiet; then echo "Already in step."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync from Nhaling2Xhale.github.io"
+          git push
+          # Pushes made with the built-in token don't start a Pages build by themselves.
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || echo "Pages build request failed; the next push will rebuild."
