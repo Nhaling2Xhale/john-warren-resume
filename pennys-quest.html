@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penny's Cybersecurity Quest</title>
 <meta name="description" content="A story game that teaches real security skills: spotting phishing, reading logs, choosing what to patch and handling an incident.">
+<link rel="canonical" href="https://nhaling2xhale.github.io/john-warren-resume/pennys-quest.html">
+<meta property="og:url" content="https://nhaling2xhale.github.io/john-warren-resume/pennys-quest.html">
 <style>
 :root{--night:#0b1a2b;--deep:#10263c;--panel:#f4f8fb;--ink:#13283b;--soft:#4a6278;--orange:#d95700;--orange-dark:#b34700;--ice:#cfe3f0;--line:#b9cfde;--good:#1d6b43;--good-bg:#e0f3e8;--bad:#9b2720;--bad-bg:#fbe7e4;--r:10px}
 *{box-sizing:border-box}
@@ -67,7 +69,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 
 </header>
 <main>
   <div id="scene" aria-hidden="true"></div>
-  <section id="story" tabindex="-1" aria-live="polite">
+  <section id="story" tabindex="-1">
     <p id="chapter"></p>
     <h1 id="title"></h1>
     <div id="text"></div>
@@ -299,7 +301,7 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     $("choices").replaceChildren(...p.choices.filter(c => (!c.need || S.items.includes(c.need)) && (!c.unless || !S.items.includes(c.unless))).map(c => {
       const b = el("button", { type: "button", className: "choice", textContent: c.t });
       b.onclick = () => {
-        if (c.hp) heal(c.hp); if (c.gain && !S.items.includes(c.gain)) S.items.push(c.gain); learn(c.note);
+        if (c.hp) heal(c.hp); if (S.hp > 0 && c.gain && !S.items.includes(c.gain)) S.items.push(c.gain); learn(c.note);
         if (!c.why) return go(c.to);
         say(c.hp < 0 ? "bad" : "good", c.why, c.hp ? `Health ${c.hp > 0 ? "+" : "−"}${Math.abs(c.hp)}` : "", c.gain ? `Added to backpack: ${c.gain}` : "");
         S.page = S.hp > 0 ? c.to : S.page; continueTo(c.to);
@@ -396,7 +398,7 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   };
 
   function ending() {
-    const max = Object.values(STORY).filter(p => p.puzzle && p.puzzle.type !== "ride").length * 100, share = S.score / max, paid = S.items.includes("Broken promise"), kept = S.items.includes("Tested offline backup");
+    const max = Object.values(STORY).filter(p => p.puzzle && p.puzzle.type !== "ride").length * 100, share = Object.entries(S.solved).filter(([k]) => STORY[k] && STORY[k].puzzle && STORY[k].puzzle.type !== "ride").reduce((a, [, v]) => a + v, 0) / max, paid = S.items.includes("Broken promise"), kept = S.items.includes("Tested offline backup");
     const [title, text] = paid ? ["A costly dawn", "The station survives, but half the research has to be repeated and the attackers know Aurora pays. Penny starts writing the plan she wishes she'd had."]
       : kept && share >= .85 && S.hp >= 60 ? ["Guardian of Aurora Station", "The sun edges over the ice for the first time in months. Dr. Okafor presses send, and the breakthrough reaches hospitals around the world. Nobody there will ever know how close it was. Penny does."]
       : ["The research is safe", "It was a long night, but the trial data is whole and on its way to the people who need it. Penny parks the scooter, pours a coffee and begins the list of what to fix next."];
