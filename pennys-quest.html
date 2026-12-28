@@ -62,6 +62,8 @@ footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 
 .recap-lead{margin:12px 0 6px}.recap{margin:0;padding-left:20px}
 button:disabled{cursor:default}
 .steps li .mark{font-size:.85rem;font-weight:600;white-space:nowrap}.steps li.right .mark{color:var(--good)}.steps li.wrong .mark{color:var(--bad)}
+.choice,.opt{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start}.opt small{flex:1 0 100%;margin-left:38px}.choice:disabled .num,.opt:disabled .num{opacity:.7}.opt .opt-text{flex:1;min-width:0}.num{flex:none;display:inline-grid;place-items:center;min-width:26px;height:26px;margin-top:1px;border-radius:6px;background:#e8f0f6;color:var(--soft);font-size:.85rem;font-weight:700;border:1px solid var(--line)}
+@media(forced-colors:active){.num{border-color:ButtonText}}
 </style>
 </head>
 <body>
@@ -107,8 +109,8 @@ const NOTES = {
   evidence: ["Contain first, keep the evidence", "Take the machine off the network but leave it powered on. Wiping it, or switching it off, can destroy the clues in its memory.", "Security Operations"],
   backup: ["Test your backups", "A backup you have never restored is only a hope. Keep a copy offline, where ransomware can't reach it, and practice restoring it.", "Security Architecture"],
   patch: ["Risk-based patching", "The highest severity score isn't always the biggest risk. Ask: is it being exploited now, can attackers reach it, and what does it protect?", "Threats, Vulnerabilities & Mitigations"],
-  segment: ["Segmentation", "Splitting a network into zones stops a break-in in one place from spreading to the rest.", "Security Architecture"],
-  incident: ["Incident response", "Prepare, detect and analyze, contain, eradicate, recover, then learn. If you recover before you eradicate, the attacker comes straight back.", "Security Operations"],
+  segment: ["Segmentation", "Splitting a network into zones can limit how far a break-in spreads.", "Security Architecture"],
+  incident: ["Incident response", "Prepare, detect and analyze, contain, eradicate, recover, then learn. If you recover before you eradicate, the attacker may regain access.", "Security Operations"],
   ransom: ["Paying a ransom", "Payment buys a promise from a criminal. Files may stay locked or be leaked anyway, and paying can also cause legal trouble.", "Security Program Management & Oversight"]
 };
 
@@ -181,7 +183,7 @@ const STORY = {
   found: { ch: "Chapter 4 · The intruder", title: "Found them", scene: "servers",
     text: ["The intruder is inside the weather sensor account, on one server, right now."],
     choices: [
-      { t: "Take the server off the network, leave it powered on and disable the account", to: "ridge", gain: "Evidence copy", hp: 5, note: "evidence", why: "The intruder is cut off, and everything they did is still there to study." },
+      { t: "Take the server off the network, leave it powered on and disable the account", to: "ridge", gain: "Evidence copy", hp: 5, note: "evidence", why: "The intruder is cut off, and you have preserved more evidence for the investigation." },
       { t: "Wipe the server immediately", to: "ridge", hp: -10, note: "evidence", why: "The server is clean, but so is the evidence. You can't tell where else they went." },
       { t: "Watch quietly to learn more", to: "ridge", hp: -15, note: "evidence", why: "Specialists sometimes do this with a plan and permission. Alone at night, you just gave them more time." } ] },
 
@@ -230,7 +232,7 @@ const penny = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
   <rect x="-36" y="34" width="44" height="10" rx="5" fill="#2f6f9f"/><rect x="-42" y="2" width="9" height="40" rx="4.500" fill="#2f6f9f"/>
   <circle cx="-26" cy="72" r="13" fill="#06101b" stroke="#8fb3cc" stroke-width="4"/><circle cx="38" cy="72" r="13" fill="#06101b" stroke="#8fb3cc" stroke-width="4"/>
   <path d="M-4 34h26v24h10" fill="none" stroke="#24435f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M-26 36c-4-34 2-50 16-50s22 16 18 50z" fill="#e8651a"/><path d="M-6-2 20 8l16-10" fill="none" stroke="#e8651a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M-26 36c-4-34 2-50 16-50s22 16 18 50z" fill="#e8651a"/><path d="M-20-12q12 8 24 0l2 7q-13 8-27 0z" fill="#f2b63c"/><path d="M4-6l-3 12" stroke="#f2b63c" stroke-width="6" stroke-linecap="round"/><path d="M-25 4l-4 30" stroke="#8f3509" stroke-width="4" stroke-linecap="round"/><path d="M-6-2 20 8l16-10" fill="none" stroke="#e8651a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="-8" cy="-30" r="19" fill="#c94f0c"/><circle cx="-4" cy="-29" r="13" fill="#e2b08c"/><path d="M-17-34c2-12 24-14 26 0-8-4-18-4-26 0z" fill="#4b2a1c"/>
   <circle cx="0" cy="-28" r="1.800" fill="#1b1b1b"/><path d="M-1-22q4 2 6-1" stroke="#7c3f2a" stroke-width="1.800" fill="none" stroke-linecap="round"/></g>`;
 const stars = Array.from({ length: 46 }, (_, i) => `<circle cx="${Math.round((i * 0.618034 % 1) * 980)}" cy="${Math.round((i * i * 0.271 % 1) * 150)}" r="${i % 5 ? 1 : 1.8}" fill="#dcecf7" opacity="${.35 + (i % 4) * .15}"/>`).join("");
@@ -241,13 +243,13 @@ const hills = `<path d="M0 210 110 130l70 46 90-74 120 96 110-60 130 66 120-84 1
 const room = `<rect width="980" height="270" fill="#17324b"/><path d="M0 224h980v46H0z" fill="#0f2437"/><path d="M0 40h980" stroke="#24486a" stroke-width="6"/>`;
 const rack = (x, hot) => `<g transform="translate(${x} 62)"><rect width="96" height="162" rx="6" fill="#0a1826" stroke="#35597a" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="10" y="${12 + i * 24}" width="76" height="16" rx="3" fill="#1c3a55"/><circle cx="20" cy="${20 + i * 24}" r="3.500" fill="${hot && i === 2 ? "#ff6b5e" : "#5fd3a0"}"/><path d="M34 ${20 + i * 24}h${28 + (i * 13) % 20}" stroke="#4f7a9c" stroke-width="3"/>`).join("")}</g>`;
 const SCENES = {
-  station: sky("#081524", "#1d4460") + stars + aurora + hills + snow +
+  station: sky("#081524", "#1d4460") + stars + aurora + `<circle cx="120" cy="62" r="26" fill="#f4f1dc" opacity=".9"/><circle cx="110" cy="54" r="5" fill="#dcd8bf" opacity=".8"/><circle cx="130" cy="70" r="3.5" fill="#dcd8bf" opacity=".8"/>` + hills + snow + `<g transform="translate(846 116)"><path d="M0 0v-46" stroke="#e9f2f8" stroke-width="3"/><path d="M2-46c10-4 16 4 26 0v16c-10 4-16-4-26 0z" fill="#f2b63c"/></g>` +
     `<g transform="translate(560 116)"><path d="M10 70v34M90 70v34M190 70v34M270 70v34" stroke="#6f8ea6" stroke-width="7"/><rect width="280" height="74" rx="14" fill="#c8501a"/><rect y="50" width="280" height="24" rx="10" fill="#8f3509"/>${[24, 74, 124, 174, 224].map(x => `<rect x="${x}" y="18" width="32" height="22" rx="5" fill="#ffe2a8"/>`).join("")}<path d="M236 0v-50" stroke="#dbe9f3" stroke-width="4"/><circle cx="236" cy="-52" r="5" fill="#ff6b5e"/></g>` + penny(250, 152, .95),
-  screen: room + `<g transform="translate(470 38)"><rect width="330" height="166" rx="10" fill="#06101b" stroke="#6c93b2" stroke-width="5"/><rect x="18" y="18" width="294" height="24" rx="4" fill="#b34700"/><path d="M24 64h210M24 86h260M24 108h180" stroke="#5c86a6" stroke-width="8" stroke-linecap="round"/><rect x="24" y="126" width="110" height="22" rx="5" fill="#ff8a3c"/><path d="M165 166v26M110 194h110" stroke="#6c93b2" stroke-width="8" stroke-linecap="round"/></g><rect x="400" y="204" width="480" height="14" rx="4" fill="#5b3a26"/>` + penny(270, 146, 1.05),
-  vault: room + `<g transform="translate(640 126)"><circle r="96" fill="#0a1826" stroke="#6c93b2" stroke-width="10"/><circle r="66" fill="#1c3a55" stroke="#8fb3cc" stroke-width="4"/>${[0, 45, 90, 135].map(a => `<path d="M-46 0H46" stroke="#cfe3f0" stroke-width="8" stroke-linecap="round" transform="rotate(${a})"/>`).join("")}<circle r="16" fill="#ff8a3c"/></g><g fill="#eef4f8"><path d="M420 206h86v8h-86zM428 196h80v8h-80zM416 186h84v8h-84z"/></g><rect x="446" y="168" width="28" height="18" fill="#ffe08a" transform="rotate(-6 460 177)"/>` + penny(270, 146, 1.05),
-  servers: room + rack(480) + rack(590, true) + rack(700) + rack(810) + penny(270, 146, 1.05),
+  screen: room + `` + `<g transform="translate(470 38)"><rect width="330" height="166" rx="10" fill="#06101b" stroke="#6c93b2" stroke-width="5"/><rect x="18" y="18" width="294" height="24" rx="4" fill="#b34700"/><path d="M24 64h210M24 86h260M24 108h180" stroke="#5c86a6" stroke-width="8" stroke-linecap="round"/><rect x="24" y="126" width="110" height="22" rx="5" fill="#ff8a3c"/><g transform="translate(262 92)"><path d="M0-24 24 18h-48z" fill="none" stroke="#ff8a3c" stroke-width="4" stroke-linejoin="round"/><path d="M0-9v11" stroke="#ff8a3c" stroke-width="4" stroke-linecap="round"/><circle cy="9" r="2.6" fill="#ff8a3c"/></g><path d="M165 166v26M110 194h110" stroke="#6c93b2" stroke-width="8" stroke-linecap="round"/></g><rect x="400" y="204" width="480" height="14" rx="4" fill="#5b3a26"/><g transform="translate(846 184)"><rect width="22" height="20" rx="3" fill="#e9f2f8"/><path d="M22 5h6a5 5 0 0 1 0 10h-6" fill="none" stroke="#e9f2f8" stroke-width="3"/></g>` + penny(270, 146, 1.05),
+  vault: room + `<ellipse cx="640" cy="226" rx="150" ry="10" fill="#0b1f31" opacity=".7"/>` + `<g transform="translate(640 126)"><circle r="96" fill="#0a1826" stroke="#6c93b2" stroke-width="10"/><circle r="66" fill="#1c3a55" stroke="#8fb3cc" stroke-width="4"/>${[0, 45, 90, 135].map(a => `<path d="M-46 0H46" stroke="#cfe3f0" stroke-width="8" stroke-linecap="round" transform="rotate(${a})"/>`).join("")}<circle r="16" fill="#ff8a3c"/></g><g fill="#eef4f8"><path d="M420 206h86v8h-86zM428 196h80v8h-80zM416 186h84v8h-84z"/></g><rect x="446" y="168" width="28" height="18" fill="#ffe08a" transform="rotate(-6 460 177)"/>` + penny(270, 146, 1.05),
+  servers: room + `<g fill="#ffe2a8" opacity=".85"><rect x="470" y="18" width="70" height="6" rx="3"/><rect x="640" y="18" width="70" height="6" rx="3"/><rect x="810" y="18" width="70" height="6" rx="3"/></g><path d="M470 50h430" stroke="#2f5577" stroke-width="4"/>` + rack(480) + rack(590, true) + rack(700) + rack(810) + penny(270, 146, 1.05),
   blizzard: sky("#22384c", "#6f8ea3") + hills + snow + `<g transform="translate(760 122)"><rect y="30" width="96" height="62" fill="#c8501a"/><path d="M-10 32 48-4l58 36z" fill="#8f3509"/><rect x="36" y="52" width="24" height="40" fill="#5a1f04"/><path d="M84 6v-52" stroke="#e9f2f8" stroke-width="4"/><path d="M68-46q16 18 32 0" fill="none" stroke="#e9f2f8" stroke-width="4"/></g>` + penny(250, 156, .95) + `<g stroke="#f4f8fb" stroke-width="3" stroke-linecap="round" opacity=".7">${Array.from({ length: 40 }, (_, i) => `<path d="M${Math.round((i * 0.618034 % 1) * 980)} ${Math.round((i * i * 0.271 % 1) * 262)}l-22 7"/>`).join("")}</g>`,
-  dawn: sky("#2c4f73", "#ffb27a") + `<circle cx="650" cy="196" r="46" fill="#ffe3b0"/>` + hills + snow + penny(300, 152, .95) + `<g transform="translate(420 140)"><path d="M0 84V0" stroke="#e9f2f8" stroke-width="5"/><path d="M2 2c22-10 34 10 58 0v34c-24 10-36-10-58 0z" fill="#e8651a"/></g>`
+  dawn: sky("#2c4f73", "#ffb27a") + `<g fill="none" stroke="#1d3550" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M180 70q10-8 20 0q10-8 20 0"/><path d="M240 50q8-6 16 0q8-6 16 0"/></g>` + `<circle cx="650" cy="196" r="46" fill="#ffe3b0"/>` + hills + snow + penny(300, 152, .95) + `<g transform="translate(420 140)"><path d="M0 84V0" stroke="#e9f2f8" stroke-width="5"/><path d="M2 2c22-10 34 10 58 0v34c-24 10-36-10-58 0z" fill="#e8651a"/></g>`
 };
 if (typeof module !== "undefined") module.exports = { SCENES };
 </script>
@@ -332,8 +334,8 @@ if (typeof module !== "undefined") module.exports = { SCENES };
       if (S.solved[S.page]) { say("good", "You've already solved this one."); return continueTo(p.next); }
       return PUZZLES[p.puzzle.type](p);
     }
-    $("choices").replaceChildren(...p.choices.filter(c => (!c.need || S.items.includes(c.need)) && (!c.unless || !S.items.includes(c.unless))).map(c => {
-      const b = el("button", { type: "button", className: "choice", textContent: c.t });
+    $("choices").replaceChildren(...p.choices.filter(c => (!c.need || S.items.includes(c.need)) && (!c.unless || !S.items.includes(c.unless))).map((c, i) => {
+      const b = el("button", { type: "button", className: "choice" }, numBadge(i), el("span", { textContent: c.t }));
       b.onclick = () => {
         if (c.hp) heal(c.hp); if (S.hp > 0 && c.gain && !S.items.includes(c.gain)) S.items.push(c.gain); learn(c.note);
         if (!c.why) return go(c.to);
@@ -372,6 +374,9 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   const addTry = () => { S.tries[S.page] = triesFor() + 1; };
   function missed(text) { heal(-5); stats(); save(); if (S.hp <= 0) { lost(); return true; } say("bad", text, "Health −5"); return false; }
 
+  // Small number showing which number key picks this button. Hidden from screen readers, which read the button text.
+  const numBadge = i => { const n = el("span", { className: "num", textContent: String(i + 1) }); n.setAttribute("aria-hidden", "true"); return n; };
+
   // Optional hint: free the first time, then 10 points each, never below 0.
   function hintBox(p) {
     if (!p.puzzle.hint) return null;
@@ -393,7 +398,7 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   const PUZZLES = {
     pick(p) {
       const z = p.puzzle, on = new Set();
-      const btns = z.options.map(([t], i) => { const b = el("button", { type: "button", className: "opt", textContent: t }); b.setAttribute("aria-pressed", "false");
+      const btns = z.options.map(([t], i) => { const b = el("button", { type: "button", className: "opt" }, numBadge(i), el("span", { className: "opt-text", textContent: t })); b.setAttribute("aria-pressed", "false");
         b.onclick = () => { on.has(i) ? on.delete(i) : on.add(i); b.setAttribute("aria-pressed", on.has(i)); check.textContent = `Check answer (${on.size} of ${z.need} chosen)`; check.disabled = on.size !== z.need; }; return b; });
       const check = el("button", { type: "button", className: "primary", textContent: `Check answer (0 of ${z.need} chosen)`, disabled: true });
       check.onclick = () => {
@@ -408,7 +413,7 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     },
     one(p) {
       const wrong = Array.isArray(S.wrong[S.page]) ? S.wrong[S.page] : [];
-      const btns = p.puzzle.options.map(([t, ok, why], i) => { const b = el("button", { type: "button", className: "opt", textContent: t });
+      const btns = p.puzzle.options.map(([t, ok, why], i) => { const b = el("button", { type: "button", className: "opt" }, numBadge(i), el("span", { className: "opt-text", textContent: t }));
         b.onclick = () => { b.append(el("small", { textContent: why })); b.classList.add(ok ? "right" : "wrong"); b.disabled = true; if (ok) solved(p, triesFor(), why); else { addTry(); if (!wrong.includes(i)) wrong.push(i); S.wrong[S.page] = wrong; missed(why); } }; return b; });
       btns.forEach((b, i) => { if (wrong.includes(i)) { b.append(el("small", { textContent: p.puzzle.options[i][2] })); b.classList.add("wrong"); b.disabled = true; } });
       $("activity").replaceChildren(...withHint(p, el("div", { className: "options" }, ...btns)));
@@ -433,7 +438,7 @@ if (typeof module !== "undefined") module.exports = { SCENES };
       draw();
       const check = el("button", { type: "button", className: "primary", textContent: "Check the order" });
       check.onclick = () => { const ok = list.map((t, i) => t === right[i]); [...ul.children].forEach((li, i) => { li.className = ok[i] ? "right" : "wrong"; li.querySelector(".mark")?.remove(); li.append(el("small", { className: "mark", textContent: ok[i] ? "Right place" : "Wrong place" })); });
-        if (ok.every(Boolean)) return solved(p, triesFor(), "That's the order professionals use."); addTry(); missed(`${ok.filter(Boolean).length} of ${right.length} are in the right place.`); };
+        if (ok.every(Boolean)) return solved(p, triesFor(), "That's a sound response order for this incident."); addTry(); missed(`${ok.filter(Boolean).length} of ${right.length} are in the right place.`); };
       $("activity").replaceChildren(...withHint(p, ul, live, check));
     },
     ride(p) {
@@ -514,10 +519,11 @@ if (typeof module !== "undefined") module.exports = { SCENES };
       : kept && share >= .85 && S.hp >= 60 ? ["Guardian of Aurora Station", "The sun edges over the ice for the first time in months. Dr. Okafor presses send, and the breakthrough reaches hospitals around the world. Nobody there will ever know how close it was. Penny does."]
       : ["The research is safe", "It was a long night, but the trial data is whole and on its way to the people who need it. Penny parks the scooter, pours a coffee and begins the list of what to fix next."];
     $("title").textContent = title; $("text").replaceChildren(el("p", { textContent: text }));
+    const ridePts = Number.isFinite(S.solved.ride) ? S.solved.ride : 0, rode = Number.isFinite(S.solved.ride);
     const prev = readBest(), best = !prev || S.score > prev.score ? { score: S.score, ending: title } : prev;
     if (best !== prev) { try { localStorage.setItem(BEST, JSON.stringify(best)); } catch { /* not saved */ } }
     const row = (a, b) => [el("dt", { textContent: a }), el("dd", { textContent: b })];
-    const box = el("div", { className: "result" }, el("dl", {}, ...row("Ending", title), ...row("Score", String(S.score)), ...row("Health left", String(S.hp)), ...row("Solved first time", `${S.clean} of ${max / 100}`), ...row("Field notes found", `${S.notes.length} of ${Object.keys(NOTES).length}`), ...row("Hints used", String(S.hints.length)), ...row("Best score in this browser", `${best.score} (${best.ending})`)));
+    const box = el("div", { className: "result" }, el("dl", {}, ...row("Ending", title), ...row("Security score", Math.max(0, S.score - ridePts) + " of " + max), ...row("Ride bonus", rode ? ridePts + " of 100" : "Took the tunnel, so no ride"), ...row("Total score", String(S.score)), ...row("Health left", String(S.hp)), ...row("Solved first time", `${S.clean} of ${max / 100}`), ...row("Field notes found", `${S.notes.length} of ${Object.keys(NOTES).length}`), ...row("Hints used", String(S.hints.length)), ...row("Best score in this browser", `${best.score} (${best.ending})`)));
     const missedNotes = Object.keys(NOTES).filter(k => !S.notes.includes(k));
     if (missedNotes.length) box.append(el("p", { className: "recap-lead", textContent: `${missedNotes.length} field ${missedNotes.length === 1 ? "note is" : "notes are"} still to find. Play again and choose differently to collect ${missedNotes.length === 1 ? "it" : "them"}:` }),
       el("ul", { className: "recap" }, ...missedNotes.map(k => el("li", {}, el("strong", { textContent: NOTES[k][0] }), ` (${NOTES[k][2]})`))));
