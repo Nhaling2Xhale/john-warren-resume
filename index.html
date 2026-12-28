@@ -21,18 +21,19 @@
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
 a{color:var(--green);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
-a:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:3px}
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:3px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;color:var(--ink);padding:8px 12px;z-index:9}
 .wrap{width:min(1060px,100%);margin:0 auto;padding:0 24px}
 .top{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:2}
 .top .wrap{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;min-height:56px}
 .top a{color:inherit;text-decoration:none}.top a:hover{text-decoration:underline}.top strong{font-size:1.05rem}
-nav{display:flex;flex-wrap:wrap;gap:4px 20px}nav a{padding:8px 0}
+nav{display:flex;flex-wrap:wrap;gap:0 20px}nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;border-bottom:3px solid transparent}nav a[aria-current]{border-bottom-color:var(--amber);font-weight:600}
 h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
 h1{font:600 clamp(2.1rem,5vw,3.5rem)/1.1 Georgia,"Times New Roman",serif;max-width:17ch}
 h2{font:600 1.85rem/1.2 Georgia,"Times New Roman",serif;margin-bottom:20px}
 .hero{padding:64px 0 40px}.hero p{max-width:58ch;font-size:1.15rem;margin:20px 0 26px}
-.cta{display:flex;flex-wrap:wrap;gap:12px}.btn{display:inline-block;padding:11px 20px;border-radius:6px;border:1px solid var(--green);text-decoration:none;font-weight:600}.btn.main{background:var(--green);color:#fff}.btn.main:hover{background:#0a4433}.btn:not(.main):hover{background:var(--mint)}
+.hero .role{margin:0 0 14px;font-weight:600;color:var(--green);letter-spacing:.01em}.cta{display:flex;flex-wrap:wrap;gap:12px}.btn{display:inline-block;padding:11px 20px;border-radius:6px;border:1px solid var(--green);text-decoration:none;font-weight:600}.btn.main{background:var(--green);color:#fff}.btn.main:hover{background:#0a4433}.btn:not(.main):hover{background:var(--mint)}
 .flow{background:var(--green);color:#fff;padding:44px 0 48px}.flow h2{color:#fff;margin-bottom:6px}.flow .wrap>p{margin:0 0 26px;color:#d6e8de;max-width:60ch}
 .flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
 .flow li{padding:30px 22px 0 0;border-top:3px solid var(--amber);position:relative}.flow li::before{content:"";position:absolute;top:-10px;left:0;width:17px;height:17px;border-radius:50%;background:var(--amber)}
@@ -43,20 +44,23 @@ section.block{padding:56px 0;border-bottom:1px solid var(--line)}
 .job .when{color:var(--soft);margin:0}.job h3{font-size:1.18rem}.job .org{margin:2px 0 8px;color:var(--soft)}.job ul{margin:0;padding-left:20px;max-width:68ch}.job li{margin-bottom:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:40px}.two h3{font-size:1.1rem;margin:0 0 8px}.two ul{margin:0 0 22px;padding-left:20px}
 .project{background:var(--mint);border-radius:10px;padding:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center}.project p{margin:8px 0 0;max-width:62ch}
-footer{padding:44px 0 56px}footer p{margin:0 0 8px}
+footer{padding:44px 0 56px}footer p{margin:0 0 8px}footer p a{display:inline-flex;align-items:center;min-height:44px}footer .top-link{margin-top:18px}
+@media(max-width:420px){.cta .btn{flex:1 1 100%;text-align:center}}
+@media(forced-colors:active){nav a[aria-current]{border-bottom-color:Highlight}.btn{border-color:ButtonText}}
 @media(max-width:760px){.flow ol{grid-template-columns:1fr}.flow li{border-top:0;border-left:3px solid var(--amber);padding:0 0 24px 24px}.flow li::before{left:-10px;top:4px}.flow li:last-child{border-left-color:transparent;padding-bottom:0}.job,.two,.project{grid-template-columns:1fr}.two{gap:0}.hero{padding:40px 0 32px}.wrap{padding:0 18px}.top{position:static}html{scroll-padding-top:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.top,.cta,.project .btn,.skip{display:none}.flow{background:none;color:#000}.flow h2,.flow li p,.flow .wrap>p{color:#000}body{font-size:11pt}section.block,.hero,.flow{padding:14px 0}.job{break-inside:avoid}}
+@media print{.top,.cta,.project .btn,.skip,.top-link{display:none}a[href^="http"]::after,a[href^="mailto:"]::after{content:" (" attr(href) ")";font-size:.85em;color:#333;word-break:break-all}.flow{background:none;color:#000}.flow h2,.flow li p,.flow .wrap>p{color:#000}body{font-size:11pt}section.block,.hero,.flow{padding:14px 0}.job{break-inside:avoid}}
 </style>
 </head>
 <body>
-<a class="skip" href="#work">Skip to experience</a>
+<a class="skip" href="#main">Skip to main content</a>
 <header class="top"><div class="wrap"><a href="#home"><strong>John Warren Jr.</strong></a><nav aria-label="Page sections"><a href="#work">Experience</a><a href="#skills">Skills</a><a href="#project">Project</a><a href="#contact">Contact</a></nav></div></header>
-<main>
+<main id="main" tabindex="-1">
 <section class="hero" id="home"><div class="wrap">
+  <p class="role">Vulnerability Management Analyst · Murfreesboro, Tennessee</p>
   <h1>I turn security scans into finished fixes.</h1>
   <p>I'm a vulnerability management professional with 13 years in IT, including 7 in security. I've worked in critical infrastructure, global software, online commerce and healthcare, and I've led the room when major incidents hit.</p>
-  <div class="cta"><a class="btn main" href="mailto:john.s.warren@outlook.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/john-warren-cybersecurity/">LinkedIn</a><a class="btn" href="https://www.credly.com/users/johnwarrenjr">Verified badges</a></div>
+  <div class="cta"><a class="btn main" href="mailto:john.s.warren@outlook.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/john-warren-cybersecurity/">LinkedIn<span class="vh"> profile</span></a><a class="btn" href="https://www.credly.com/users/johnwarrenjr">Verified badges</a></div>
 </div></section>
 
 <section class="flow" aria-labelledby="flow-title"><div class="wrap">
@@ -69,7 +73,7 @@ footer{padding:44px 0 56px}footer p{margin:0 0 8px}
   </ol>
 </div></section>
 
-<section class="block" id="work"><div class="wrap"><h2>Experience</h2>
+<section class="block" id="work" aria-labelledby="work-title"><div class="wrap"><h2 id="work-title">Experience</h2>
   <article class="job"><p class="when">Jun 2026 to present</p><div><h3>Vulnerability Management Analyst</h3><p class="org">Delek US, contract through PTS Advance</p><ul>
     <li>Assess and prioritize weaknesses across enterprise IT and industrial control systems with Rapid7 InsightVM and Nozomi Networks, and coordinate fixes with technical owners.</li>
     <li>Build .NET/C# tools that collect, match and combine vulnerability data into remediation work people can act on.</li>
@@ -94,15 +98,36 @@ footer{padding:44px 0 56px}footer p{margin:0 0 8px}
   <article class="job"><p class="when">2013 to 2019</p><div><h3>Network deployment and project coordination</h3><p class="org">Black Box and Extensive Networks</p><ul><li>Field service, infrastructure refresh and technical project coordination.</li></ul></div></article>
 </div></section>
 
-<section class="block" id="skills"><div class="wrap"><h2>Skills and credentials</h2><div class="two">
+<section class="block" id="skills" aria-labelledby="skills-title"><div class="wrap"><h2 id="skills-title">Skills and credentials</h2><div class="two">
   <div><h3>What I do</h3><ul><li>Vulnerability and exposure management</li><li>Industrial (OT/ICS) security</li><li>Incident response and problem management</li><li>Threat hunting with MITRE ATT&amp;CK</li><li>Root cause analysis</li><li>Security engineering and automation</li><li>Executive reporting</li></ul>
   <h3>Tools</h3><ul><li>Rapid7 InsightVM, Nozomi Networks, ServiceNow</li><li>Splunk and SPL, Microsoft Sentinel and KQL, Microsoft Defender, CrowdStrike Falcon, SentinelOne, XQL</li><li>SQL, PostgreSQL, PowerShell, .NET/C#, Power Automate</li><li>Power BI, Datadog, AppDynamics, SolarWinds (SWQL)</li></ul></div>
   <div><h3>Education</h3><ul><li>M.S., Cybersecurity and Information Assurance, Western Governors University, 2024</li><li>B.S., Network Operations and Security, Western Governors University, 2020</li><li>Diploma, IT Systems Coordinator, Tennessee College of Applied Technology, 2018</li></ul>
   <h3>Certifications</h3><ul><li>ISO/IEC Lead Auditor: 27001:2022, 42001:2023 and 27701:2025</li><li>CompTIA: Security+, CySA+, PenTest+, Linux+, Server+ and Project+</li><li>Fortinet Certified Associate</li><li>TryHackMe SAL1</li><li>Cisco Networking Academy: Ethical Hacker, Investigating with Splunk, Introduction to Threat Hunting</li></ul></div>
 </div></div></section>
 
-<section class="block" id="project"><div class="wrap"><h2>Something I made</h2><div class="project"><div><h3>Penny's Cybersecurity Quest</h3><p>A 15-minute story game about one night at an Antarctic research station. Players spot a phishing message, read a server log, choose what to patch first and put an incident response in order. It runs in the browser, with nothing to install.</p></div><a class="btn main" href="pennys-quest.html">Play the game</a></div></div></section>
+<section class="block" id="project" aria-labelledby="project-title"><div class="wrap"><h2 id="project-title">Something I made</h2><div class="project"><div><h3>Penny's Cybersecurity Quest</h3><p>A 15-minute story game about one night at an Antarctic research station. Players spot a phishing message, read a server log, choose what to patch first and put an incident response in order. It runs in the browser, with nothing to install.</p></div><a class="btn main" href="pennys-quest.html">Play the game</a></div></div></section>
 </main>
-<footer id="contact"><div class="wrap"><h2>Contact</h2><p><a href="mailto:john.s.warren@outlook.com">john.s.warren@outlook.com</a></p><p><a href="https://www.linkedin.com/in/john-warren-cybersecurity/">linkedin.com/in/john-warren-cybersecurity</a></p><p><a href="https://www.credly.com/users/johnwarrenjr">credly.com/users/johnwarrenjr</a></p><p>Murfreesboro, Tennessee</p></div></footer>
+<footer id="contact" aria-labelledby="contact-title"><div class="wrap"><h2 id="contact-title">Contact</h2><p><a href="mailto:john.s.warren@outlook.com">john.s.warren@outlook.com</a></p><p><a href="https://www.linkedin.com/in/john-warren-cybersecurity/">linkedin.com/in/john-warren-cybersecurity</a></p><p><a href="https://www.credly.com/users/johnwarrenjr">credly.com/users/johnwarrenjr</a></p><p>Murfreesboro, Tennessee</p><p class="top-link"><a href="#home">Back to top</a></p></div></footer>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('nav a[href^="#"]')];
+  const secs = links.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
+  if (!secs.length) return;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const head = document.querySelector(".top");
+    const stuck = head && getComputedStyle(head).position === "sticky" ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
+    const line = stuck + innerHeight * 0.3;
+    let cur = null;
+    for (const s of secs) if (s.getBoundingClientRect().top <= line) cur = s;
+    if (scrollY < 40) cur = null;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) cur = secs[secs.length - 1];
+    for (const a of links) { if (cur && a.hash === "#" + cur.id) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current"); }
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue); update();
+})();
+</script>
 </body>
 </html>

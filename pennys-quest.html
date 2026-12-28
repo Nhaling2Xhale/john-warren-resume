@@ -55,6 +55,13 @@ dialog h2{margin:0 0 10px}.note{border-top:1px solid var(--line);padding:12px 0}
 footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 20px;color:#b7cad9;font-size:.9rem}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:0 10px 16px}#story{padding:18px 16px 22px}#pack{padding:14px 4px}#pack ul{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}h1{font-size:1.4rem}.stats{gap:8px 12px}.bar{width:80px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.progress{display:flex;gap:6px;list-style:none;margin:0 0 8px;padding:0}.progress li{flex:1;height:6px;border-radius:3px;background:#d5e3ee}.progress li.done{background:#7fb3d5}.progress li.now{background:var(--orange-dark)}
+.hint{margin-top:16px}.hint-btn{font-size:.95rem}.hint-text:not(:empty){margin:10px 0 0;padding:10px 14px;border-left:4px solid var(--orange);background:#fff6ef;border-radius:6px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note.locked h3{color:var(--soft)}.note.locked p{color:var(--soft);font-style:italic}.notes-count{margin:0 0 6px;color:var(--soft)}
+.recap-lead{margin:12px 0 6px}.recap{margin:0;padding-left:20px}
+button:disabled{cursor:default}
+.steps li .mark{font-size:.85rem;font-weight:600;white-space:nowrap}.steps li.right .mark{color:var(--good)}.steps li.wrong .mark{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -70,6 +77,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 
 <main>
   <div id="scene" aria-hidden="true"></div>
   <section id="story" tabindex="-1">
+    <ol id="progress" class="progress" aria-label="Story progress"></ol>
     <p id="chapter"></p>
     <h1 id="title"></h1>
     <div id="text"></div>
@@ -84,7 +92,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 
   <div id="notes-list"></div>
   <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
-<footer><button id="restart" type="button" class="ghost">Start over</button><span>Progress is saved in this browser only. Everyone and everything in this story is made up.</span></footer>
+<footer><button id="restart" type="button" class="ghost">Start over</button><span>Press 1, 2, 3… to pick a choice. Progress is saved in this browser only. Everyone and everything in this story is made up.</span></footer>
 <script>
 // The whole story lives here. To change the game, edit this file; game.js only runs it.
 // Choice fields: t = button text, to = next page, hp = health change, why = lesson shown after choosing,
@@ -107,7 +115,7 @@ const NOTES = {
 const STORY = {
   start: { ch: "Chapter 1 · The message", title: "Night shift at Aurora Station", scene: "station",
     text: ["It is the long polar night. Penny runs cybersecurity for an Antarctic research base where Dr. Okafor's team is one week from sharing a breakthrough in treating multiple sclerosis.",
-           "At 02:14 her screen lights up: “URGENT: your trial data will be locked in 30 minutes. Sign in now.”"],
+           "At 22:14 her screen lights up: “URGENT: your trial data will be locked in 30 minutes. Sign in now.”"],
     choices: [
       { t: "Look closely at the message", to: "phish" },
       { t: "Click the link before time runs out", to: "clicked", hp: -15, why: "Urgency is the trick. The page looked right, but it was a copy built to steal passwords." },
@@ -120,7 +128,7 @@ const STORY = {
     choices: [{ t: "Examine the message", to: "phish" }] },
   phish: { ch: "Chapter 1 · The message", title: "Find what's wrong", scene: "screen", note: "phishing",
     text: ["Select every part of this message that is a warning sign, then check your answer."],
-    puzzle: { type: "pick", style: "mail", need: 4, options: [
+    puzzle: { type: "pick", hint: "Look at the sender's address letter by letter, and ask whether the message is trying to rush you.", style: "mail", need: 4, options: [
       ["From: Aurora IT Desk <helpdesk@aurora-stati0n.example>", true, "The address uses a zero in place of the letter o."],
       ["To: All station staff", false, "Group messages are normal at the station."],
       ["Subject: URGENT: account locked in 30 minutes", true, "A deadline is there to stop you thinking."],
@@ -141,7 +149,7 @@ const STORY = {
       { t: "Use the password, then put the note back", to: "locks", gain: "Vault access", hp: -10, note: "secrets", why: "The vault opens, and it will open for the next person who finds that note too." } ] },
   locks: { ch: "Chapter 2 · The vault", title: "Choose a better lock", scene: "vault", note: "mfa",
     text: ["The attacker is good at fake sign-in pages. Which way of signing in protects the vault best against that?"],
-    puzzle: { type: "one", options: [
+    puzzle: { type: "one", hint: "A fake sign-in page can collect anything a person types or approves. Which option checks the real address of the site itself?", options: [
       ["A 20-character password, changed every month", false, "Long is good, but a fake page collects a long password just as easily."],
       ["A password plus a code sent by text message", false, "Better, but a fake page can ask for the code and use it straight away."],
       ["A password plus a prompt you approve on your phone", false, "Attackers send prompt after prompt until a tired person taps yes."],
@@ -152,7 +160,7 @@ const STORY = {
     choices: [{ t: "Try to unscramble them", to: "cipher" }] },
   cipher: { ch: "Chapter 3 · The code", title: "Break the shift", scene: "screen", note: "crypto",
     text: ["Move the slider until the message makes sense."],
-    puzzle: { type: "cipher", shift: 7, plain: "AT MIDNIGHT LOCK THE BACKUP SERVER THEN THE LAB" }, next: "plans" },
+    puzzle: { type: "cipher", hint: "Try each shift in turn. Real words appear as soon as the shift is right, and short words like THE often show up first.", shift: 7, plain: "AT MIDNIGHT LOCK THE BACKUP SERVER THEN THE LAB" }, next: "plans" },
   plans: { ch: "Chapter 3 · The code", title: "They're coming for the backups", scene: "screen",
     text: ["So that's the plan: destroy the backups first, then lock the trial data so the station has no choice but to pay.", "It is 22:40. Penny has time for one thing before she checks the server logs."],
     choices: [
@@ -162,7 +170,7 @@ const STORY = {
 
   logs: { ch: "Chapter 4 · The intruder", title: "Read the server log", scene: "servers", note: "logs",
     text: ["Somewhere in tonight's log is the intruder's trail. Select the three lines that belong to it."],
-    puzzle: { type: "pick", style: "log", need: 3, options: [
+    puzzle: { type: "pick", hint: "Follow one account through the night: many failures in a row, then a success from an unusual place, then a change that gives it more power.", style: "log", need: 3, options: [
       ["22:01  backup-job     nightly copy started", false, "Runs at this time every night."],
       ["22:07  m.reyes        signed in from Lab 2", false, "Reyes works in Lab 2."],
       ["22:11  svc-weather    214 failed sign-ins in 60 seconds", true, "Nobody types that fast. Something is guessing passwords."],
@@ -187,7 +195,7 @@ const STORY = {
     puzzle: { type: "ride" }, next: "hut" },
   hut: { ch: "Chapter 5 · The blizzard", title: "Six holes, time for three", scene: "servers", note: "patch",
     text: ["The hut's console lists six weaknesses. Penny can fix three before midnight. Choose the three that lower the station's risk the most."],
-    puzzle: { type: "pick", style: "vulns", need: 3, options: [
+    puzzle: { type: "pick", hint: "A high severity score matters less if nobody can reach the machine. Put first what is reachable, under attack, or protecting the trial data.", style: "vulns", need: 3, options: [
       ["Remote access gateway · severity 8.1 · faces the internet · being exploited right now", true, "Reachable and under attack: this is the front door."],
       ["Cafeteria menu screen · severity 9.8 · not connected to anything", false, "A frightening score, but nobody can reach it."],
       ["Backup server · severity 7.5 · on the main network · attack code is public", true, "Tonight's target, and the attack is ready-made."],
@@ -202,7 +210,7 @@ const STORY = {
 
   order: { ch: "Chapter 6 · Midnight", title: "Midnight", scene: "servers", note: "incident",
     text: ["The alarm sounds. A second attack is under way, and everyone is looking at Penny. Put the response in the right order."],
-    puzzle: { type: "order", steps: ["Confirm what is happening and which machines are affected", "Contain it: cut affected machines off from the rest", "Eradicate it: remove the intruder's accounts and tools", "Recover: restore clean systems and watch them closely", "Learn: write down what happened and fix the causes"] }, next: "final" },
+    puzzle: { type: "order", hint: "Start by confirming what is happening. Remove the attacker before you restore anything, and save the lessons for last.", steps: ["Confirm what is happening and which machines are affected", "Contain it: cut affected machines off from the rest", "Eradicate it: remove the intruder's accounts and tools", "Recover: restore clean systems and watch them closely", "Learn: write down what happened and fix the causes"] }, next: "final" },
   final: { ch: "Chapter 6 · Midnight", title: "The ransom note", scene: "vault",
     text: ["One lab screen turns red: “Your research is locked. Pay by dawn.” Dr. Okafor looks at Penny. “Tell me we have a way out.”"],
     choices: [
@@ -246,18 +254,30 @@ if (typeof module !== "undefined") module.exports = { SCENES };
 <script>
 (() => {
   "use strict";
-  const $ = id => document.getElementById(id), SAVE = "pennys-quest-2027";
-  const fresh = () => ({ page: "start", hp: 100, score: 0, items: [], notes: [], solved: {}, clean: 0 });
-  let S = fresh(), stopRide = null;
+  const $ = id => document.getElementById(id), SAVE = "pennys-quest-2027", BEST = "pennys-quest-2027-best";
+  const fresh = () => ({ page: "start", hp: 100, score: 0, items: [], notes: [], solved: {}, clean: 0, pending: null, hints: [], tries: {}, wrong: {} });
+  let S = fresh(), stopRide = null, rideCtl = null, restored = false;
 
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private window: play without saving */ } };
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && STORY[s.page] && Array.isArray(s.items) && Number.isFinite(s.hp)) S = { ...fresh(), ...s }; } catch { /* start fresh */ }
+    try {
+      const s = JSON.parse(localStorage.getItem(SAVE));
+      if (s && STORY[s.page] && Array.isArray(s.items) && Number.isFinite(s.hp)) {
+        S = { ...fresh(), ...s };
+        if (!Array.isArray(S.notes)) S.notes = []; if (!Array.isArray(S.hints)) S.hints = [];
+        if (!S.solved || typeof S.solved !== "object") S.solved = {};
+        for (const k of ["tries", "wrong"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
+        if (S.pending && !(S.pending.to && STORY[S.pending.to] && Array.isArray(S.pending.lines))) S.pending = null;
+        restored = S.page !== "start" || !!S.pending || S.hp <= 0;
+      }
+    } catch { /* start fresh */ }
   }
   const learn = k => { if (k && !S.notes.includes(k)) S.notes.push(k); };
   const heal = n => { S.hp = Math.max(0, Math.min(100, S.hp + n)); };
   const say = (kind, ...lines) => { const f = $("feedback"); f.className = kind; f.replaceChildren(...lines.filter(Boolean).map(t => el("p", { textContent: t }))); };
+  const feedbackLines = () => [...$("feedback").children].map(p => p.textContent);
+  const chapters = [...new Set(Object.values(STORY).map(p => p.ch).filter(c => /^Chapter \d/.test(c)))];
 
   function stats() {
     $("hp").textContent = S.hp; $("hp-meter").setAttribute("aria-valuenow", S.hp);
@@ -266,27 +286,40 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     $("items").replaceChildren(...(S.items.length ? S.items.map(i => el("li", { textContent: i })) : [el("li", { className: "empty", textContent: "Nothing yet" })]));
   }
 
-  function go(page) { S.page = page; save(); render(); $("story").focus({ preventScroll: true }); scrollTo({ top: 0 }); }
+  function progress(p) {
+    const box = $("progress"); if (!box) return;
+    const n = parseInt((p.ch.match(/^Chapter (\d+)/) || [])[1], 10);
+    box.replaceChildren(...chapters.map((_, i) => el("li", { className: p.end ? "done" : i + 1 < n ? "done" : i + 1 === n ? "now" : "" })));
+    box.setAttribute("aria-label", p.end ? "Story complete" : n ? `Chapter ${n} of ${chapters.length}` : "Story progress");
+  }
 
+  function go(page) { S.page = page; S.pending = null; save(); render(); $("story").focus({ preventScroll: true }); scrollTo({ top: 0 }); }
+
+  // Shows Continue and remembers this pause, so a reload brings back the explanation instead of skipping it.
   function continueTo(page) {
-    save(); stats();
-    if (S.hp <= 0) return lost();
+    stats();
+    if (S.hp <= 0) { S.pending = null; return lost(); }
+    S.pending = { to: page, kind: $("feedback").className, lines: feedbackLines() };
+    save(); showContinue(page);
+  }
+  function showContinue(page) {
     const b = el("button", { type: "button", className: "primary", textContent: "Continue" });
     b.onclick = () => go(page); $("choices").replaceChildren(b); b.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" });
   }
 
   function lost() {
-    S.hp = 0; stats(); $("activity").replaceChildren();
+    S.hp = 0; S.pending = null; stats(); $("activity").replaceChildren();
     say("bad", "Penny is out of energy, and the night shift ends early.", "Every defender has a night like this. Go again from the start of this chapter with half your health.");
     const b = el("button", { type: "button", className: "primary", textContent: "Try this chapter again" });
-    b.onclick = () => { const ch = STORY[S.page].ch, first = Object.keys(STORY).find(k => STORY[k].ch === ch); S.hp = 50; go(first); };
+    b.onclick = () => { const ch = STORY[S.page].ch, first = Object.keys(STORY).find(k => STORY[k].ch === ch); S.hp = 50; for (const k of Object.keys(STORY)) if (STORY[k].ch === ch) { delete S.tries[k]; delete S.wrong[k]; } go(first); };
     $("choices").replaceChildren(b); save();
   }
 
   function render() {
     if (stopRide) { stopRide(); stopRide = null; }
+    rideCtl = null;
     const p = STORY[S.page];
-    $("chapter").textContent = p.ch; $("title").textContent = p.title;
+    $("chapter").textContent = p.ch; $("title").textContent = p.title; progress(p);
     $("scene").innerHTML = SCENES[p.scene] ? `<svg viewBox="0 0 980 270" preserveAspectRatio="xMidYMid slice">${SCENES[p.scene]}</svg>` : "";
     $("scene").classList.toggle("hidden", !SCENES[p.scene]);
     $("text").replaceChildren(...p.text.map(t => el("p", { textContent: t })));
@@ -294,6 +327,7 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     stats();
     if (S.hp <= 0) return lost();
     if (p.end) return ending();
+    if (S.pending) return resumePending(p);
     if (p.puzzle) {
       if (S.solved[S.page]) { say("good", "You've already solved this one."); return continueTo(p.next); }
       return PUZZLES[p.puzzle.type](p);
@@ -303,11 +337,27 @@ if (typeof module !== "undefined") module.exports = { SCENES };
       b.onclick = () => {
         if (c.hp) heal(c.hp); if (S.hp > 0 && c.gain && !S.items.includes(c.gain)) S.items.push(c.gain); learn(c.note);
         if (!c.why) return go(c.to);
-        say(c.hp < 0 ? "bad" : "good", c.why, c.hp ? `Health ${c.hp > 0 ? "+" : "−"}${Math.abs(c.hp)}` : "", c.gain ? `Added to backpack: ${c.gain}` : "");
-        S.page = S.hp > 0 ? c.to : S.page; continueTo(c.to);
+        say(c.hp < 0 ? "bad" : "good", c.why, c.hp ? `Health ${c.hp > 0 ? "+" : "−"}${Math.abs(c.hp)}` : "", c.gain && S.hp > 0 ? `Added to backpack: ${c.gain}` : "");
+        continueTo(c.to);
       };
       return b;
     }));
+  }
+
+  function resumePending(p) {
+    const pend = S.pending;
+    if (p.puzzle && !S.solved[S.page] && p.puzzle.type !== "ride") {
+      // Older saves moved on before Continue; nothing to restore here.
+      S.pending = null; return PUZZLES[p.puzzle.type](p);
+    }
+    if (p.puzzle) {
+      PUZZLES[p.puzzle.type](p);
+      if (S.solved[S.page] && SHOW_SOLVED[p.puzzle.type]) SHOW_SOLVED[p.puzzle.type](p);
+      $("activity").querySelectorAll("button,input").forEach(b => { b.disabled = true; });
+      const h = $("activity").querySelector(".hint"); if (h) h.remove();
+    }
+    say(pend.kind || "", ...pend.lines);
+    showContinue(pend.to);
   }
 
   // tries = wrong answers before this one
@@ -316,13 +366,33 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     if (!tries) { heal(5); S.clean++; }
     say("good", extra, `+${pts} points${tries ? "" : ", and +5 health for getting it first time"}.`, p.note ? `New field note: ${NOTES[p.note][0]}` : "");
     $("activity").querySelectorAll("button,input").forEach(b => { b.disabled = true; });
-    S.page = p.next; continueTo(p.next);
+    continueTo(p.next);
   }
+  const triesFor = () => S.tries[S.page] || 0;
+  const addTry = () => { S.tries[S.page] = triesFor() + 1; };
   function missed(text) { heal(-5); stats(); save(); if (S.hp <= 0) { lost(); return true; } say("bad", text, "Health −5"); return false; }
+
+  // Optional hint: free the first time, then 10 points each, never below 0.
+  function hintBox(p) {
+    if (!p.puzzle.hint) return null;
+    const out = el("p", { className: "hint-text", id: "hint-text" }); out.setAttribute("role", "status");
+    const b = el("button", { type: "button", className: "plain hint-btn" });
+    const used = () => S.hints.includes(S.page);
+    const label = () => { b.textContent = used() ? "Show the hint again" : S.hints.length ? "Need a hint? (costs 10 points)" : "Need a hint? (first hint is free)"; };
+    const show = () => { out.textContent = `Hint: ${p.puzzle.hint}`; };
+    if (used()) show();
+    label();
+    b.onclick = () => {
+      if (!used()) { if (S.hints.length) S.score = Math.max(0, S.score - 10); S.hints.push(S.page); save(); stats(); }
+      show(); label(); b.disabled = true;
+    };
+    return el("div", { className: "hint" }, b, out);
+  }
+  const withHint = (p, ...nodes) => { const h = hintBox(p); return h ? [...nodes, h] : nodes; };
 
   const PUZZLES = {
     pick(p) {
-      const z = p.puzzle, on = new Set(); let tries = 0;
+      const z = p.puzzle, on = new Set();
       const btns = z.options.map(([t], i) => { const b = el("button", { type: "button", className: "opt", textContent: t }); b.setAttribute("aria-pressed", "false");
         b.onclick = () => { on.has(i) ? on.delete(i) : on.add(i); b.setAttribute("aria-pressed", on.has(i)); check.textContent = `Check answer (${on.size} of ${z.need} chosen)`; check.disabled = on.size !== z.need; }; return b; });
       const check = el("button", { type: "button", className: "primary", textContent: `Check answer (0 of ${z.need} chosen)`, disabled: true });
@@ -330,45 +400,48 @@ if (typeof module !== "undefined") module.exports = { SCENES };
         const right = [...on].filter(i => z.options[i][1]).length;
         if (right === z.need) {
           btns.forEach((b, i) => { if (z.options[i][1]) b.classList.add("right"); b.append(el("small", { textContent: z.options[i][2] })); });
-          return solved(p, tries, "That's all of them.");
+          return solved(p, triesFor(), "That's all of them.");
         }
-        tries++; missed(`${right} of your ${z.need} ${right === 1 ? "is" : "are"} right. Change your choices and check again.`);
+        addTry(); missed(`${right} of your ${z.need} ${right === 1 ? "is" : "are"} right. Change your choices and check again.`);
       };
-      $("activity").replaceChildren(el("div", { className: "options " + (z.style || "") }, ...btns), check);
+      $("activity").replaceChildren(...withHint(p, el("div", { className: "options " + (z.style || "") }, ...btns), check));
     },
     one(p) {
-      let tries = 0;
-      const btns = p.puzzle.options.map(([t, ok, why]) => { const b = el("button", { type: "button", className: "opt", textContent: t });
-        b.onclick = () => { b.append(el("small", { textContent: why })); b.classList.add(ok ? "right" : "wrong"); b.disabled = true; if (ok) solved(p, tries, why); else { tries++; missed(why); } }; return b; });
-      $("activity").replaceChildren(el("div", { className: "options" }, ...btns));
+      const wrong = Array.isArray(S.wrong[S.page]) ? S.wrong[S.page] : [];
+      const btns = p.puzzle.options.map(([t, ok, why], i) => { const b = el("button", { type: "button", className: "opt", textContent: t });
+        b.onclick = () => { b.append(el("small", { textContent: why })); b.classList.add(ok ? "right" : "wrong"); b.disabled = true; if (ok) solved(p, triesFor(), why); else { addTry(); if (!wrong.includes(i)) wrong.push(i); S.wrong[S.page] = wrong; missed(why); } }; return b; });
+      btns.forEach((b, i) => { if (wrong.includes(i)) { b.append(el("small", { textContent: p.puzzle.options[i][2] })); b.classList.add("wrong"); b.disabled = true; } });
+      $("activity").replaceChildren(...withHint(p, el("div", { className: "options" }, ...btns)));
     },
     cipher(p) {
       const { shift, plain } = p.puzzle, move = (s, n) => s.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 65 + n + 26) % 26 + 65)), coded = move(plain, shift);
-      let tries = 0; const out = el("div", { className: "cipher", textContent: coded }), num = el("b", { textContent: "0" });
+      const out = el("div", { className: "cipher", textContent: coded }), num = el("b", { textContent: "0" });
+      out.setAttribute("aria-live", "polite"); out.setAttribute("aria-label", "Decoded message");
       const r = el("input", { type: "range", min: 0, max: 25, value: 0, id: "shift" });
-      r.oninput = () => { num.textContent = r.value; out.textContent = move(coded, -r.value); };
+      r.oninput = () => { num.textContent = r.value; out.textContent = move(coded, -r.value); r.setAttribute("aria-valuetext", `Shift ${r.value}: ${out.textContent}`); };
       const go = el("button", { type: "button", className: "primary", textContent: "This is the message" });
-      go.onclick = () => +r.value === shift ? solved(p, tries, `Unscrambled with a shift of ${shift}.`) : (tries++, missed("That still isn't English. Keep moving the slider."));
-      $("activity").replaceChildren(out, el("div", { className: "slide" }, el("label", { htmlFor: "shift", textContent: "Shift back by" }), r, num), go);
+      go.onclick = () => +r.value === shift ? solved(p, triesFor(), `Unscrambled with a shift of ${shift}.`) : (addTry(), missed("That still isn't English. Keep moving the slider."));
+      $("activity").replaceChildren(...withHint(p, out, el("div", { className: "slide" }, el("label", { htmlFor: "shift", textContent: "Shift back by" }), r, num), go));
     },
     order(p) {
-      const right = p.puzzle.steps, list = [2, 0, 4, 1, 3].map(i => right[i]); let tries = 0;
-      const ul = el("ol", { className: "steps" });
+      const right = p.puzzle.steps, list = [2, 0, 4, 1, 3].map(i => right[i]);
+      const ul = el("ol", { className: "steps" }), live = el("p", { className: "vh" }); live.setAttribute("aria-live", "polite");
       const draw = focus => { ul.replaceChildren(...list.map((t, i) => {
-        const mk = (d, label, sign) => { const b = el("button", { type: "button", className: "plain", textContent: sign, disabled: i + d < 0 || i + d >= list.length }); b.setAttribute("aria-label", `${label}: ${t}`); b.dataset.d = d; b.onclick = () => { [list[i], list[i + d]] = [list[i + d], list[i]]; draw([i + d, d]); }; return b; };
+        const mk = (d, label, sign) => { const b = el("button", { type: "button", className: "plain", textContent: sign, disabled: i + d < 0 || i + d >= list.length }); b.setAttribute("aria-label", `${label}: ${t}`); b.dataset.d = d; b.onclick = () => { [list[i], list[i + d]] = [list[i + d], list[i]]; live.textContent = `${t} moved to position ${i + d + 1} of ${list.length}.`; draw([i + d, d]); }; return b; };
         return el("li", {}, el("span", { textContent: t }), mk(-1, "Move up", "↑"), mk(1, "Move down", "↓")); }));
         if (focus) { const bs = [...ul.children[focus[0]].querySelectorAll("button")]; (bs.find(b => +b.dataset.d === focus[1] && !b.disabled) || bs.find(b => !b.disabled)).focus(); } };
       draw();
       const check = el("button", { type: "button", className: "primary", textContent: "Check the order" });
-      check.onclick = () => { const ok = list.map((t, i) => t === right[i]); [...ul.children].forEach((li, i) => { li.className = ok[i] ? "right" : "wrong"; });
-        if (ok.every(Boolean)) return solved(p, tries, "That's the order professionals use."); tries++; missed(`${ok.filter(Boolean).length} of ${right.length} are in the right place.`); };
-      $("activity").replaceChildren(ul, check);
+      check.onclick = () => { const ok = list.map((t, i) => t === right[i]); [...ul.children].forEach((li, i) => { li.className = ok[i] ? "right" : "wrong"; li.querySelector(".mark")?.remove(); li.append(el("small", { className: "mark", textContent: ok[i] ? "Right place" : "Wrong place" })); });
+        if (ok.every(Boolean)) return solved(p, triesFor(), "That's the order professionals use."); addTry(); missed(`${ok.filter(Boolean).length} of ${right.length} are in the right place.`); };
+      $("activity").replaceChildren(...withHint(p, ul, live, check));
     },
     ride(p) {
       const W = 900, H = 260, G = 206, LEN = 30, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const cv = el("canvas", { width: W, height: H, tabIndex: 0 }); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", "Penny's scooter crossing the ice. Press Space to jump.");
-      const start = el("button", { type: "button", className: "primary", textContent: "Start riding" }), skip = el("button", { type: "button", className: "plain", textContent: "Take the tunnel instead" }), info = el("span");
-      $("activity").replaceChildren(cv, el("div", { className: "ride-bar" }, start, skip, info));
+      const start = el("button", { type: "button", className: "primary", textContent: "Start riding" }), jumpBtn = el("button", { type: "button", className: "plain", textContent: "Jump", disabled: true }), skip = el("button", { type: "button", className: "plain", textContent: "Take the tunnel instead" }), info = el("span");
+      info.setAttribute("aria-live", "polite");
+      $("activity").replaceChildren(cv, el("div", { className: "ride-bar" }, start, jumpBtn, skip, info));
       const c = cv.getContext("2d"); let run = false, raf = 0, last = 0, t = 0, y = 0, v = 0, hits = 0, safe = 0, next = 1.6, ridges = [];
       const img = new Image(); img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="110" height="144" viewBox="-50 -54 104 142">${penny(0, 0)}</svg>`);
       const draw = () => {
@@ -379,7 +452,15 @@ if (typeof module !== "undefined") module.exports = { SCENES };
         if (!(safe > 0 && Math.floor(safe * 8) % 2) && img.complete) c.drawImage(img, 90, G - 84 - y, 68, 89);
         c.fillStyle = "#10263c"; c.fillRect(20, 18, W - 40, 8); c.fillStyle = "#ff8a3c"; c.fillRect(20, 18, (W - 40) * Math.min(1, t / LEN), 8);
       };
-      const jump = () => { if (run && y === 0) v = 640; };
+      let paused = false;
+      const jump = () => { if (run && !paused && y === 0) v = 640; };
+      const syncPause = () => {
+        const shouldPause = $("notes").open || document.hidden;
+        if (!run) return;
+        if (shouldPause && !paused) { paused = true; cancelAnimationFrame(raf); info.textContent = "Paused" + (hits ? " · Bumps: " + hits : ""); }
+        else if (!shouldPause && paused) { paused = false; last = performance.now(); info.textContent = hits ? "Bumps: " + hits : ""; raf = requestAnimationFrame(frame); }
+      };
+      rideCtl = syncPause;
       const frame = now => {
         const dt = Math.min(.034, (now - last) / 1000 || 0); last = now; t += dt; safe -= dt;
         v -= 1650 * dt; y = Math.max(0, y + v * dt); if (y === 0 && v < 0) v = 0;
@@ -388,12 +469,42 @@ if (typeof module !== "undefined") module.exports = { SCENES };
         if (safe <= 0 && ridges.some(r => r.x < 146 && r.x + r.w > 104 && y < r.h - 6)) { hits++; safe = 1.2; heal(-5); stats(); info.textContent = `Bumps: ${hits}`; if (S.hp <= 0) { stop(); return lost(); } }
         draw(); if (t >= LEN) { stop(); return done(); } raf = requestAnimationFrame(frame);
       };
-      const key = e => { if (run && (e.code === "Space" || e.code === "ArrowUp")) { e.preventDefault(); jump(); } };
-      const stop = () => { run = false; cancelAnimationFrame(raf); removeEventListener("keydown", key); };
+      const key = e => { if (run && !paused && (e.code === "Space" || e.code === "ArrowUp")) { e.preventDefault(); jump(); } };
+      const stop = () => { run = false; paused = false; jumpBtn.disabled = true; cancelAnimationFrame(raf); removeEventListener("keydown", key); document.removeEventListener("visibilitychange", syncPause); };
+      document.addEventListener("visibilitychange", syncPause);
       const done = () => { const pts = Math.max(25, 100 - hits * 15); S.score += pts; S.solved[S.page] = pts; $("activity").querySelectorAll("button").forEach(b => { b.disabled = true; });
-        say("good", hits ? `Penny reaches the hut with ${hits} ${hits === 1 ? "bump" : "bumps"}.` : "A perfect run. Penny arrives without a scratch.", `+${pts} points.`); S.page = p.next; continueTo(p.next); };
-      start.onclick = () => { run = true; start.disabled = true; skip.disabled = true; last = performance.now(); addEventListener("keydown", key); cv.focus({ preventScroll: true }); raf = requestAnimationFrame(frame); };
+        say("good", hits ? `Penny reaches the hut with ${hits} ${hits === 1 ? "bump" : "bumps"}.` : "A perfect run. Penny arrives without a scratch.", `+${pts} points.`); continueTo(p.next); };
+      start.onclick = () => { run = true; start.disabled = true; skip.disabled = true; jumpBtn.disabled = false; last = performance.now(); addEventListener("keydown", key); cv.focus({ preventScroll: true }); raf = requestAnimationFrame(frame); };
+      jumpBtn.onclick = () => { jump(); cv.focus({ preventScroll: true }); };
       skip.onclick = () => go(p.next); cv.onpointerdown = jump; img.onload = draw; draw(); stopRide = stop;
+    }
+  };
+
+  function readBest() { try { return JSON.parse(localStorage.getItem(BEST)); } catch { return null; } }
+
+
+  // After a reload, show a finished puzzle as it looked when it was solved.
+  const SHOW_SOLVED = {
+    pick(p) {
+      const z = p.puzzle;
+      [...$("activity").querySelectorAll(".opt")].forEach((b, i) => { const ok = !!z.options[i][1]; b.setAttribute("aria-pressed", String(ok)); if (ok) b.classList.add("right"); b.append(el("small", { textContent: z.options[i][2] })); });
+      const check = [...$("activity").querySelectorAll("button.primary")].find(b => b.textContent.startsWith("Check answer"));
+      if (check) check.textContent = "Check answer (" + z.need + " of " + z.need + " chosen)";
+    },
+    one(p) {
+      [...$("activity").querySelectorAll(".opt")].forEach((b, i) => { const [, ok, why] = p.puzzle.options[i]; if (!b.querySelector("small")) b.append(el("small", { textContent: why })); if (ok) b.classList.add("right"); });
+    },
+    cipher(p) {
+      const r = document.getElementById("shift"); if (!r) return;
+      r.value = p.puzzle.shift; r.dispatchEvent(new Event("input"));
+    },
+    order(p) {
+      const right = p.puzzle.steps;
+      const ul = $("activity").querySelector(".steps"); if (!ul) return;
+      const lis = [...ul.children];
+      const sorted = right.map(t => lis.find(li => li.querySelector("span").textContent === t)).filter(Boolean);
+      if (sorted.length === lis.length) ul.replaceChildren(...sorted);
+      [...ul.children].forEach(li => { li.className = "right"; li.querySelector(".mark")?.remove(); li.append(el("small", { className: "mark", textContent: "Right place" })); });
     }
   };
 
@@ -403,19 +514,43 @@ if (typeof module !== "undefined") module.exports = { SCENES };
       : kept && share >= .85 && S.hp >= 60 ? ["Guardian of Aurora Station", "The sun edges over the ice for the first time in months. Dr. Okafor presses send, and the breakthrough reaches hospitals around the world. Nobody there will ever know how close it was. Penny does."]
       : ["The research is safe", "It was a long night, but the trial data is whole and on its way to the people who need it. Penny parks the scooter, pours a coffee and begins the list of what to fix next."];
     $("title").textContent = title; $("text").replaceChildren(el("p", { textContent: text }));
+    const prev = readBest(), best = !prev || S.score > prev.score ? { score: S.score, ending: title } : prev;
+    if (best !== prev) { try { localStorage.setItem(BEST, JSON.stringify(best)); } catch { /* not saved */ } }
     const row = (a, b) => [el("dt", { textContent: a }), el("dd", { textContent: b })];
-    $("activity").replaceChildren(el("div", { className: "result" }, el("dl", {}, ...row("Score", String(S.score)), ...row("Health left", String(S.hp)), ...row("Solved first time", `${S.clean} of ${max / 100}`), ...row("Field notes found", `${S.notes.length} of ${Object.keys(NOTES).length}`))));
+    const box = el("div", { className: "result" }, el("dl", {}, ...row("Ending", title), ...row("Score", String(S.score)), ...row("Health left", String(S.hp)), ...row("Solved first time", `${S.clean} of ${max / 100}`), ...row("Field notes found", `${S.notes.length} of ${Object.keys(NOTES).length}`), ...row("Hints used", String(S.hints.length)), ...row("Best score in this browser", `${best.score} (${best.ending})`)));
+    const missedNotes = Object.keys(NOTES).filter(k => !S.notes.includes(k));
+    if (missedNotes.length) box.append(el("p", { className: "recap-lead", textContent: `${missedNotes.length} field ${missedNotes.length === 1 ? "note is" : "notes are"} still to find. Play again and choose differently to collect ${missedNotes.length === 1 ? "it" : "them"}:` }),
+      el("ul", { className: "recap" }, ...missedNotes.map(k => el("li", {}, el("strong", { textContent: NOTES[k][0] }), ` (${NOTES[k][2]})`))));
+    else box.append(el("p", { className: "recap-lead", textContent: "You found every field note." }));
+    $("activity").replaceChildren(box);
     const a = el("button", { type: "button", className: "primary", textContent: "Read your field notes" }), b = el("button", { type: "button", className: "choice", textContent: "Play again and choose differently" });
     a.onclick = openNotes; b.onclick = () => { S = fresh(); go("start"); }; $("choices").replaceChildren(a, b);
+    S.pending = null; save();
   }
 
   function openNotes() {
-    $("notes-list").replaceChildren(...(S.notes.length ? S.notes.map(k => el("div", { className: "note" }, el("h3", { textContent: NOTES[k][0] }), el("p", { textContent: NOTES[k][1] }), el("small", { textContent: `Security+ topic: ${NOTES[k][2]}` }))) : [el("p", { textContent: "Penny writes down what she learns here. Solve a challenge to get your first note." })]));
-    $("notes").showModal();
+    const all = Object.keys(NOTES);
+    $("notes-list").replaceChildren(el("p", { className: "notes-count", textContent: `${S.notes.length} of ${all.length} notes found.` }),
+      ...all.map(k => S.notes.includes(k)
+        ? el("div", { className: "note" }, el("h3", { textContent: NOTES[k][0] }), el("p", { textContent: NOTES[k][1] }), el("small", { textContent: `Security+ topic: ${NOTES[k][2]}` }))
+        : el("div", { className: "note locked" }, el("h3", { textContent: "Not found yet" }), el("p", { textContent: "Keep playing to find this note." }))));
+    $("notes").showModal(); if (rideCtl) rideCtl();
   }
   $("notes-btn").onclick = openNotes;
-  $("restart").onclick = () => { if (S.page === "start" || confirm("Start over? This clears your progress.")) { S = fresh(); go("start"); } };
+  $("notes").addEventListener("close", () => { if (rideCtl) rideCtl(); });
+  $("restart").onclick = () => { if ((S.page === "start" && !S.pending) || confirm("Start over? This clears your progress.")) { S = fresh(); go("start"); } };
+
+  // Number keys pick a choice or option: 1 is the first, 2 the second, and so on.
+  addEventListener("keydown", e => {
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || $("notes").open || !/^[1-9]$/.test(e.key)) return;
+    if (e.target.matches && e.target.matches("input,textarea,select")) return;
+    const btns = [...$("choices").querySelectorAll("button"), ...$("activity").querySelectorAll("button.choice,button.opt")];
+    const b = btns[+e.key - 1]; if (!b) return;
+    e.preventDefault(); if (b.disabled) return; b.focus({ preventScroll: true }); b.click();
+  });
+
   load(); render();
+  if (restored && !STORY[S.page].end && !$("feedback").textContent) { say("", "Welcome back. Your progress was saved, so you're picking up where you left off."); }
 })();
 </script>
 </body>
