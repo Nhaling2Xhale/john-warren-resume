@@ -262,18 +262,61 @@ if (typeof module !== "undefined") module.exports = { SCENES };
 
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
   const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch { /* private window: play without saving */ } };
+  // Read only known, valid fields from saved progress. Old saves may omit
+  // optional fields; corrupt storage should never stop the game starting.
+  const isRecord = v => !!v && typeof v === "object" && !Array.isArray(v);
+  const pageExists = id => typeof id === "string" && Object.hasOwn(STORY, id);
+  const puzzleExists = id => pageExists(id) && !!STORY[id].puzzle;
+  const securityPuzzle = id => puzzleExists(id) && STORY[id].puzzle.type !== "ride";
+  const validInt = (n, low, high) => Number.isSafeInteger(n) && n >= low && n <= high;
+  const allPuzzlePages = Object.keys(STORY).filter(puzzleExists);
+  const maxScore = allPuzzlePages.length * 100;
+  const maxClean = allPuzzlePages.filter(securityPuzzle).length;
+  const allowedItems = new Set(Object.values(STORY).flatMap(p => (p.choices || []).flatMap(c => [c.gain, c.need, c.unless].filter(Boolean))));
+  const uniqueKnown = (arr, known) => Array.isArray(arr) ? [...new Set(arr.filter(x => typeof x === "string" && known(x)))] : [];
+  function migrateSave(s) {
+    if (!isRecord(s) || !pageExists(s.page) || !Array.isArray(s.items) || !Number.isFinite(s.hp)) return null;
+    const result = fresh();
+    result.page = s.page;
+    result.hp = Math.max(0, Math.min(100, Math.round(s.hp)));
+    result.items = uniqueKnown(s.items, x => allowedItems.has(x));
+    result.notes = uniqueKnown(s.notes, x => Object.hasOwn(NOTES, x));
+    result.hints = uniqueKnown(s.hints, x => puzzleExists(x) && !!STORY[x].puzzle.hint);
+    if (isRecord(s.solved)) for (const [id, pts] of Object.entries(s.solved)) {
+      if (puzzleExists(id) && validInt(pts, 25, 100)) result.solved[id] = pts;
+    }
+    if (isRecord(s.tries)) for (const [id, n] of Object.entries(s.tries)) {
+      if (securityPuzzle(id) && Number.isSafeInteger(n) && n >= 0) result.tries[id] = Math.min(n, 1000);
+    }
+    if (isRecord(s.wrong)) for (const [id, arr] of Object.entries(s.wrong)) {
+      if (!securityPuzzle(id) || STORY[id].puzzle.type !== "one" || !Array.isArray(arr)) continue;
+      const choices = STORY[id].puzzle.options;
+      const rejected = [...new Set(arr.filter(i => validInt(i, 0, choices.length - 1) && !choices[i][1]))];
+      if (rejected.length) {
+        result.wrong[id] = rejected;
+        result.tries[id] = Math.max(result.tries[id] || 0, rejected.length);
+      }
+    }
+    // Keep valid historical scores as-is. If the score was corrupted, use
+    // recognized puzzle awards minus possible hint charges as a conservative fallback.
+    const recovered = Math.max(0, Object.values(result.solved).reduce((a, b) => a + b, 0) - Math.max(0, result.hints.length - 1) * 10);
+    result.score = validInt(s.score, 0, maxScore) ? s.score : recovered;
+    result.clean = validInt(s.clean, 0, maxClean) ? s.clean : Object.entries(result.solved).filter(([id, pts]) => securityPuzzle(id) && pts === 100).length;
+    const p = STORY[result.page], pending = s.pending;
+    if (isRecord(pending) && pageExists(pending.to) && Array.isArray(pending.lines) && pending.lines.every(x => typeof x === "string") &&
+        (p.puzzle ? p.next === pending.to : (p.choices || []).some(c => c.to === pending.to))) {
+      result.pending = { to: pending.to, kind: ["good", "bad"].includes(pending.kind) ? pending.kind : "", lines: pending.lines.slice(0, 12).map(x => x.slice(0, 1000)) };
+    }
+    return result;
+  }
   function load() {
     try {
-      const s = JSON.parse(localStorage.getItem(SAVE));
-      if (s && STORY[s.page] && Array.isArray(s.items) && Number.isFinite(s.hp)) {
-        S = { ...fresh(), ...s };
-        if (!Array.isArray(S.notes)) S.notes = []; if (!Array.isArray(S.hints)) S.hints = [];
-        if (!S.solved || typeof S.solved !== "object") S.solved = {};
-        for (const k of ["tries", "wrong"]) if (!S[k] || typeof S[k] !== "object" || Array.isArray(S[k])) S[k] = {};
-        if (S.pending && !(S.pending.to && STORY[S.pending.to] && Array.isArray(S.pending.lines))) S.pending = null;
+      const restoredSave = migrateSave(JSON.parse(localStorage.getItem(SAVE)));
+      if (restoredSave) {
+        S = restoredSave;
         restored = S.page !== "start" || !!S.pending || S.hp <= 0;
       }
-    } catch { /* start fresh */ }
+    } catch { /* start fresh without changing the stored save */ }
   }
   const learn = k => { if (k && !S.notes.includes(k)) S.notes.push(k); };
   const heal = n => { S.hp = Math.max(0, Math.min(100, S.hp + n)); };
@@ -485,7 +528,13 @@ if (typeof module !== "undefined") module.exports = { SCENES };
     }
   };
 
-  function readBest() { try { return JSON.parse(localStorage.getItem(BEST)); } catch { return null; } }
+  function readBest() {
+    try {
+      const b = JSON.parse(localStorage.getItem(BEST));
+      return isRecord(b) && validInt(b.score, 0, maxScore) && ["Guardian of Aurora Station", "The research is safe", "A costly dawn"].includes(b.ending)
+        ? { score: b.score, ending: b.ending } : null;
+    } catch { return null; }
+  }
 
 
   // After a reload, show a finished puzzle as it looked when it was solved.
@@ -558,6 +607,8 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   load(); render();
   if (restored && !STORY[S.page].end && !$("feedback").textContent) { say("", "Welcome back. Your progress was saved, so you're picking up where you left off."); }
 })();
+
+
 </script>
 </body>
 </html>
