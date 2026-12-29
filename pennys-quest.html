@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://nhaling2xhale.github.io/pennys-quest.html">
 <meta property="og:url" content="https://nhaling2xhale.github.io/pennys-quest.html">
 <style>
-:root{--night:#0b1a2b;--deep:#10263c;--panel:#f4f8fb;--ink:#13283b;--soft:#4a6278;--orange:#d95700;--orange-dark:#b34700;--ice:#cfe3f0;--line:#b9cfde;--good:#1d6b43;--good-bg:#e0f3e8;--bad:#9b2720;--bad-bg:#fbe7e4;--r:10px}
+:root{--night:#0b1a2b;--deep:#10263c;--panel:#f4f8fb;--ink:#13283b;--soft:#4a6278;--orange:#d95700;--orange-dark:#b34700;--ice:#cfe3f0;--line:#b9cfde;--control-border:#6d8294;--good:#1d6b43;--good-bg:#e0f3e8;--bad:#9b2720;--bad-bg:#fbe7e4;--r:10px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--night);color:var(--panel);font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px 12px;z-index:9}
@@ -29,13 +29,13 @@ h1{margin:.1em 0 .5em;font-size:1.65rem;line-height:1.2;text-wrap:balance}
 #pack li{background:var(--deep);border:1px solid #2f4d69;border-radius:6px;padding:6px 10px;font-size:.92rem}#pack li.empty{border-style:dashed;color:#a9bfd1}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;min-height:44px}
 button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ffb37e;outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
-.ghost{background:transparent;color:inherit;border-color:#4b6a86;padding:6px 14px}.ghost:hover{background:#1b3854}
+.ghost{background:transparent;color:inherit;border-color:#829bb1;padding:6px 14px}.ghost:hover{background:#1b3854}
 .primary{background:var(--orange-dark);color:#fff;padding:10px 20px;font-weight:600}.primary:hover{background:#933a00}.primary:disabled{background:#8a9aa8;cursor:not-allowed}
-.plain{background:#fff;color:var(--ink);border-color:var(--line);padding:8px 16px}.plain:hover{background:var(--ice)}
+.plain{background:#fff;color:var(--ink);border-color:var(--control-border);padding:8px 16px}.plain:hover{background:var(--ice)}
 #choices{display:grid;gap:10px;margin-top:16px}
-.choice{text-align:left;background:#fff;color:var(--ink);border-color:var(--line);padding:12px 16px}.choice:hover{border-color:var(--orange-dark);background:#fff6ef}
+.choice{text-align:left;background:#fff;color:var(--ink);border-color:var(--control-border);padding:12px 16px}.choice:hover{border-color:var(--orange-dark);background:#fff6ef}
 .options{display:grid;gap:6px;margin:6px 0 14px}
-.opt{text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);padding:9px 12px;width:100%;overflow-wrap:anywhere}
+.opt{text-align:left;background:#fff;color:var(--ink);border:1px solid var(--control-border);padding:9px 12px;width:100%;overflow-wrap:anywhere}
 .opt:hover{border-color:var(--orange-dark)}.opt[aria-pressed=true]{background:#fff0e4;border-color:var(--orange-dark);box-shadow:inset 0 0 0 1px var(--orange-dark)}
 .opt.right{background:var(--good-bg);border-color:var(--good)}.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
 .opt small{display:block;font:14px/1.4 "Segoe UI",system-ui,sans-serif;margin-top:3px;white-space:normal}
@@ -94,7 +94,7 @@ button:disabled{cursor:default}
   <div id="notes-list"></div>
   <form method="dialog"><button class="primary">Close</button></form>
 </dialog>
-<footer><button id="restart" type="button" class="ghost">Start over</button><span>Press 1, 2, 3… to pick a choice. Progress is saved in this browser only. Everyone and everything in this story is made up.</span></footer>
+<footer><button id="restart" type="button" class="ghost">Start over</button><span>Tab to a choice or option, then press Enter, Space, or its number. Progress is saved in this browser only. Everyone and everything in this story is made up.</span></footer>
 <script>
 // The whole story lives here. To change the game, edit this file; game.js only runs it.
 // Choice fields: t = button text, to = next page, hp = health change, why = lesson shown after choosing,
@@ -128,7 +128,7 @@ const STORY = {
       { t: "Click the link before time runs out", to: "clicked", hp: -15, why: "Urgency is the trick. The page looked right, but it was a copy built to steal passwords." },
       { t: "Ignore it and carry on", to: "ignored", hp: -5, why: "You stayed safe, but nobody else was warned." } ] },
   clicked: { ch: "Chapter 1 · The message", title: "A page that isn't quite right", scene: "screen",
-    text: ["The sign-in page loads, then freezes. Penny spots the wrong web address a second too late. She changes her password from a different computer and signs out every other session.", "Now she needs to know exactly what fooled her."],
+    text: ["Penny clicks. The page looks fine. She types her password and hits Sign in. The page freezes. “Oh, crumbs.” Wrong address. She tells the duty officer she submitted her password, changes it on a trusted computer and asks the officer to end her other sessions.", "Now she needs to know exactly what fooled her."],
     choices: [{ t: "Go back and examine the message", to: "phish" }] },
   ignored: { ch: "Chapter 1 · The message", title: "Down the hall, a computer crashes", scene: "screen",
     text: ["Ten minutes later a shout comes from the lab. A colleague got the same message and clicked it.", "Penny grabs her orange parka, steers her scooter down the corridor and pulls the message up on the lab screen."],
@@ -139,7 +139,7 @@ const STORY = {
       ["From: Aurora IT Desk <helpdesk@aurora-stati0n.example>", true, "The address uses a zero in place of the letter o."],
       ["To: All station staff", false, "Group messages are normal at the station."],
       ["Subject: URGENT: account locked in 30 minutes", true, "A deadline is there to stop you thinking."],
-      ["Hello, this is a notice about the trial data system.", false, "Plain, but not a warning sign by itself."],
+      ["Hello, this is a notice for all staff about the trial data system.", false, "Plain, but not a warning sign by itself."],
       ["Sign in here: http://login.aurora-verify.example", true, "The link goes to a different site, without a secure connection."],
       ["Please also reply with your password so we can check it.", true, "No real IT team needs your password."],
       ["Aurora Station, Antarctica", false, "Anyone can copy a signature."] ] }, next: "phished" },
@@ -147,7 +147,7 @@ const STORY = {
     text: ["Four warning signs in one message. Sixty people are on this station, and most of them are asleep."],
     choices: [
       { t: "Report it, block the sender and warn everyone", to: "vault", gain: "Station alert list", hp: 5, note: "report", why: "Two people write back: they had the same message open." },
-      { t: "Delete it and move on", to: "vault", hp: -10, note: "report", why: "Your copy is gone. Fifty-nine others aren't, and someone clicks." } ] },
+      { t: "Delete the message and get back to the trial files", to: "vault", hp: -10, note: "report", why: "Your copy is gone. Fifty-nine others aren't, and someone clicks." } ] },
 
   vault: { ch: "Chapter 2 · The vault", title: "The hidden vault", scene: "vault",
     text: ["The fake page was collecting passwords for one place: an old digital vault holding the trial files. Someone has already tried the door tonight.", "Under a pile of research papers, Penny finds a sticky note: “vault pw: Penguin1”."],
@@ -157,10 +157,10 @@ const STORY = {
   locks: { ch: "Chapter 2 · The vault", title: "Choose a better lock", scene: "vault", note: "mfa",
     text: ["The attacker is good at fake sign-in pages. Which way of signing in protects the vault best against that?"],
     puzzle: { type: "one", hint: "A fake sign-in page can collect anything a person types or approves. Which option checks the real address of the site itself?", options: [
-      ["A 20-character password, changed every month", false, "Long is good, but a fake page collects a long password just as easily."],
-      ["A password plus a code sent by text message", false, "Better, but a fake page can ask for the code and use it straight away."],
-      ["A password plus a prompt you approve on your phone", false, "Attackers send prompt after prompt until a tired person taps yes."],
-      ["A hardware security key", true, "The key checks the real address of the site. On a fake page it simply won't work."] ] }, next: "files" },
+      ["A long password changed on the first of every month", false, "A fake page is happy to take February's password too."],
+      ["A password plus a code sent by text for each sign-in", false, "A fake page can pass that one-time code straight to the vault before it expires."],
+      ["A password plus a sign-in request you tap to approve", false, "After six buzzes in a row, a sleepy thumb might approve a stranger's sign-in."],
+      ["A password plus a security key tied to this vault", true, "The key signs for the real vault address only. A copy can fool Penny's eyes. It can't fool the key."] ] }, next: "files" },
 
   files: { ch: "Chapter 3 · The code", title: "Scrambled files", scene: "vault",
     text: ["Inside the vault is a folder that doesn't belong: notes the intruder left behind, scrambled with a very old trick. Every letter has been moved along the alphabet by the same amount."],
@@ -171,26 +171,26 @@ const STORY = {
   plans: { ch: "Chapter 3 · The code", title: "They're coming for the backups", scene: "screen",
     text: ["So that's the plan: destroy the backups first, then lock the trial data so the station has no choice but to pay.", "It is 22:40. Penny has time for one thing before she checks the server logs."],
     choices: [
-      { t: "Restore a backup to a spare machine, then unplug a copy", to: "logs", gain: "Tested offline backup", hp: 5, note: "backup", why: "The first restore fails. The second works. Now you know it does." },
-      { t: "Build a detector from the intruder's notes", to: "logs", gain: "Midnight detector", why: "It will raise the alarm if anyone touches the backup server the way the notes describe." },
-      { t: "Get some sleep before midnight", to: "logs", hp: -10, note: "backup", why: "Rest matters, but the backups are still untested and still within reach." } ] },
+      { t: "Test a restore on a spare and take a copy offline", to: "logs", gain: "Tested offline backup", hp: 5, note: "backup", why: "The first copy won't open. The second works. Penny unplugs that drive and puts it somewhere safe." },
+      { t: "Set an alert for the activity in the intruder's notes", to: "logs", gain: "Midnight detector", why: "It might catch that trick. If they try a different one, Penny's new bell may stay quiet." },
+      { t: "Check the nightly backup report and move on to the logs", to: "logs", hp: -10, note: "backup", why: "A green tick for making a copy. Penny looks for the tick that says it opens. There isn't one." } ] },
 
   logs: { ch: "Chapter 4 · The intruder", title: "Read the server log", scene: "servers", note: "logs",
-    text: ["Somewhere in tonight's log is the intruder's trail. Select the three lines that belong to it."],
+    text: ["“The weather station's been busy,” says Penny. Which three lines, taken together, suggest someone may have taken over one account?"],
     puzzle: { type: "pick", hint: "Follow one account through the night: many failures in a row, then a success from an unusual place, then a change that gives it more power.", style: "log", need: 3, options: [
-      ["22:01  backup-job     nightly copy started", false, "Runs at this time every night."],
-      ["22:07  m.reyes        signed in from Lab 2", false, "Reyes works in Lab 2."],
-      ["22:11  svc-weather    214 failed sign-ins in 60 seconds", true, "Nobody types that fast. Something is guessing passwords."],
-      ["22:12  svc-weather    signed in from an outside address", true, "The guessing worked, and the weather sensor account has no reason to sign in from outside."],
-      ["22:15  p.lindqvist    1 failed sign-in, then signed in", false, "An ordinary typing mistake."],
-      ["22:19  svc-weather    added itself to Administrators", true, "A sensor account giving itself full control is the clearest sign of all."],
-      ["22:24  backup-job     nightly copy finished", false, "Finished normally."] ] }, next: "found" },
-  found: { ch: "Chapter 4 · The intruder", title: "Found them", scene: "servers",
-    text: ["The intruder is inside the weather sensor account, on one server, right now."],
+      ["22:01  backup-job     nightly copy started on schedule", false, "The usual start time. Penny keeps looking."],
+      ["22:07  m.reyes        signed in from Lab 2", false, "That's where Reyes works. Less of a surprise than a visit from outside."],
+      ["22:11  svc-weather    214 failed sign-ins in 60 seconds", true, "214 misses in a minute? Could be a program guessing, or one stuck with an old password. Worth a look either way."],
+      ["22:12  svc-weather    signed in from an outside address", true, "Right after all those misses, a hit. And from outside, where this sensor doesn't usually sign in."],
+      ["22:15  p.lindqvist    signed in on the second try from Lab 2", false, "One slip could be cold fingers. It doesn't fit the burst on the other account."],
+      ["22:19  svc-weather    added to Administrators", true, "The log says the weather account got admin rights. It doesn't say who handed them over."],
+      ["22:24  backup-job     nightly copy finished", false, "A routine finish. That line alone can't tell Penny what's in the copy."] ] }, next: "found" },
+  found: { ch: "Chapter 4 · The intruder", title: "A promotion for the thermometer", scene: "servers",
+    text: ["“Since when does the weather need to run a server?” The sensor account just gained admin rights here. Penny doesn't yet know how far the trouble goes."],
     choices: [
-      { t: "Take the server off the network, leave it powered on and disable the account", to: "ridge", gain: "Evidence copy", hp: 5, note: "evidence", why: "The intruder is cut off, and you have preserved more evidence for the investigation." },
-      { t: "Wipe the server immediately", to: "ridge", hp: -10, note: "evidence", why: "The server is clean, but so is the evidence. You can't tell where else they went." },
-      { t: "Watch quietly to learn more", to: "ridge", hp: -15, note: "evidence", why: "Specialists sometimes do this with a plan and permission. Alone at night, you just gave them more time." } ] },
+      { t: "Isolate the server, keep it on and disable the account", to: "ridge", gain: "Evidence copy", hp: 5, note: "evidence", why: "That limits the damage and keeps clues in memory. Penny saves a copy of the evidence and calls the duty officer. They check the other systems together." },
+      { t: "Wipe and rebuild the server, then check the account and logs", to: "ridge", hp: -10, note: "evidence", why: "There go the local clues, right when Penny needs them. And the account could still work elsewhere." },
+      { t: "Leave the server online and trace the account's next moves", to: "ridge", hp: -15, note: "evidence", why: "Penny might learn where it goes next. Trouble is, the account still has the run of the place." } ] },
 
   ridge: { ch: "Chapter 5 · The blizzard", title: "The hut on the ridge", scene: "blizzard",
     text: ["The station's outside link runs through a comms hut across the ice, and its controls only work by hand. The wind is picking up.", "Penny's scooter has snow tires, a heated seat and, thanks to a bored engineer, springs that can hop an ice ridge."],
@@ -204,7 +204,7 @@ const STORY = {
     text: ["The hut's console lists six weaknesses. Penny can fix three before midnight. Choose the three that lower the station's risk the most."],
     puzzle: { type: "pick", hint: "A high severity score matters less if nobody can reach the machine. Put first what is reachable, under attack, or protecting the trial data.", style: "vulns", need: 3, options: [
       ["Remote access gateway · severity 8.1 · faces the internet · being exploited right now", true, "Reachable and under attack: this is the front door."],
-      ["Cafeteria menu screen · severity 9.8 · not connected to anything", false, "A frightening score, but nobody can reach it."],
+      ["Cafeteria menu screen · severity 9.8 · runs on its own · no connection to the station network", false, "A frightening score, but nobody can reach it."],
       ["Backup server · severity 7.5 · on the main network · attack code is public", true, "Tonight's target, and the attack is ready-made."],
       ["Test computer · severity 9.1 · switched off in storage", false, "It can wait until someone switches it on."],
       ["Lab data server · severity 7.8 · holds the trial data · exploited elsewhere this week", true, "The most valuable thing on the station, and attackers already know how."],
@@ -212,8 +212,8 @@ const STORY = {
   zones: { ch: "Chapter 5 · The blizzard", title: "One big network", scene: "servers",
     text: ["The map on the wall shows why this went so wrong: weather sensors, printers, lab and backups all share one network."],
     choices: [
-      { t: "Split it into zones and let only the lab reach the lab data", to: "order", gain: "Network zones", hp: 5, note: "segment", why: "The weather sensors can talk about the weather, and nothing else." },
-      { t: "Leave it. It's always worked", to: "order", hp: -10, note: "segment", why: "It works very well, including for the intruder." } ] },
+      { t: "Give the lab its own zone with only approved connections", to: "order", gain: "Network zones", hp: 5, note: "segment", why: "Backups and maintenance still need a way in. Penny leaves those routes open. The printer can mind its own business." },
+      { t: "Keep one network and watch for unusual connections to the lab", to: "order", hp: -10, note: "segment", why: "Penny might spot the printer visiting the lab. She'd much prefer it had to ask first." } ] },
 
   order: { ch: "Chapter 6 · Midnight", title: "Midnight", scene: "servers", note: "incident",
     text: ["The alarm sounds. A second attack is under way, and everyone is looking at Penny. Put the response in the right order."],
@@ -221,8 +221,8 @@ const STORY = {
   final: { ch: "Chapter 6 · Midnight", title: "The ransom note", scene: "vault",
     text: ["One lab screen turns red: “Your research is locked. Pay by dawn.” Dr. Okafor looks at Penny. “Tell me we have a way out.”"],
     choices: [
-      { t: "Restore from the tested offline backup", to: "watch", need: "Tested offline backup", why: "Every file comes back. The ransom note is now just a rude picture." },
-      { t: "Use the detector to find and stop the attack", to: "watch", need: "Midnight detector", hp: -10, why: "It catches the attack halfway. You save most of the files and rebuild the rest by hand." },
+      { t: "Restore from the clean offline copy", to: "watch", need: "Tested offline backup", why: "Dr. Okafor opens the first few files and checks them against her saved record. “Those match.” She pulls up a chair. The team checks the rest." },
+      { t: "Follow the alert and bring in the night crew", to: "watch", need: "Midnight detector", hp: -10, why: "Tonight the detector spots a match. The crew isolates the affected machines, recovers files they can verify from surviving copies and lists what needs rebuilding. Penny turns the page. It's a long list." },
       { t: "Rebuild from scattered copies, all night long", to: "watch", hp: -30, why: "It works, just. Next time you'll have a backup you've tested." },
       { t: "Pay the ransom", to: "watch", hp: -45, gain: "Broken promise", note: "ransom", why: "They take the money and send a key that opens half the files." } ] },
   watch: { ch: "Chapter 7 · The missing warning", title: "Two warnings vanish", scene: "screen",
@@ -239,7 +239,7 @@ const STORY = {
       ["Sign off on both repairs. Check the spare first.", false, "The supply desk fell off the list because its reports stopped. We still need a test to find out if the repair worked."],
       ["Sign off on the map only. Check the spare first.", false, "The spare could suffer serious damage, but nobody can reach it online. Attackers are already using the flaw on sites like the supply desk."],
       ["Sign off on the map only. Check the supply desk first.", true, "The map passed its test. The supply desk is still within reach, and the trick is already in use. Penny keeps that case open."],
-      ["Leave both repairs open. Check the supply desk first.", false, "Good call on the supply desk. Look again at the map. Its new test checked the very trick that used to work."] ] }, next: "dispatch" },
+      ["Leave both repairs open for now. Check the supply desk first.", false, "Good call on the supply desk. Look again at the map. Its new test checked the very trick that used to work."] ] }, next: "dispatch" },
   dispatch: { ch: "Chapter 7 · The missing warning", title: "One last delivery", scene: "servers",
     text: ["Penny shuts off public access to the supply site while the crew checks it. The cook calls. “Our order for the next flight is due in ten minutes. Please tell me you like powdered eggs.”",
            "The crew can take the order by radio or use paper. How should Penny keep breakfast moving?"],
@@ -269,10 +269,10 @@ const STORY = {
            "“It's a very expensive crate,” says Penny. “It appears to come with a bank.”",
            "How should they check the count and the account before any money moves?"],
     puzzle: { type: "one", hint: "Imagine a stranger wrote the second email. Which phone would ring at Mo's desk? Who could catch a mistake by Kit?", options: [
-      ["Call the new direct line. Have Kit enter the confirmed details and Rae check and approve.", false, "The person who wrote the email chose that number. A thief could answer as Mo and confirm every word."],
-      ["Call Mo from the supplier book. Have Kit enter the confirmed details and Rae check and approve.", true, "The book gives Penny a way to reach Mo outside the email. With two people handling payment, Rae can catch a mistake before money leaves."],
-      ["Call Mo from the supplier book. Have Kit enter and approve the payment, then tell Rae.", false, "That call checks the request. But Kit could still type a wrong digit and send the money before Rae sees it."],
-      ["Reply to Mo in the original email thread. Have Kit enter the details and Rae check and approve.", false, "Someone with access to Mo's mailbox could answer even an old thread. Two careful readers could get the same false reply."] ] }, next: "mo" },
+      ["Call the new direct line in the email. Kit enters the payment. Rae checks and approves.", false, "The person who wrote the email chose that number. A thief could answer as Mo and confirm every word."],
+      ["Call Mo using the supplier book. Kit enters the payment. Rae checks and approves it.", true, "The book gives Penny a way to reach Mo outside the email. With two people handling payment, Rae can catch a mistake before money leaves."],
+      ["Call Mo using the supplier book. Kit enters and approves the payment, then tells Rae.", false, "That call checks the request. But Kit could still type a wrong digit and send the money before Rae sees it."],
+      ["Reply to Mo in the old email thread. Kit enters the payment. Rae checks and approves.", false, "Someone with access to Mo's mailbox could answer even an old thread. Two careful readers could get the same false reply."] ] }, next: "mo" },
   mo: { ch: "Chapter 8 · The extra crate", title: "The hen is genuine", scene: "station",
     text: ["Penny dials the number in the book. “Mo, can you read me order 41 and the last four digits for payment?”",
            "“Six crates. One one eight two. Why? Have you run out already?”",
@@ -300,10 +300,10 @@ const STORY = {
            "Penny checks the account. Still active. It can read deliveries, change orders and edit supplier bank details. Every store room clerk gets those same permissions.",
            "The duty officer is ready to help. What should they do?"],
     puzzle: { type: "one", hint: "Who needs access today? Could a tablet still be signed in from Friday? Think about what the log actually records.", options: [
-      ["Close Jules's access and report that she tried to divert the payment.", false, "The ticket links an account to breakfast. It says nothing about who sent the email. Even the person holding the tablet is still a mystery."],
-      ["Give all the clerks, including Jules, read-only access to deliveries.", false, "Reading deliveries fits the current clerks' job. Jules has left. Even a read-only account would let someone see private deliveries after her last shift."],
-      ["Disable Jules's account, end its sessions, keep the logs and review the clerks' permissions.", true, "That closes the way in, including devices already signed in. The logs can help explain the order while the crew fixes the extra permissions for everyone."],
-      ["Keep the account open until the next order reveals who's using it.", false, "While you wait, someone could change a supplier's bank details. You can investigate past activity with the saved logs after closing access."] ] }, next: "session" },
+      ["Close Jules's access, save the logs and report Rae for sending the payment email.", false, "Rae checked a payment. That doesn't tie her to the email. Even who ordered the eggs is still a mystery."],
+      ["Give clerks read-only access to deliveries, keep Jules active and save the logs.", false, "The current clerks need that list. Jules has gone home. Even read-only access lets someone peek at deliveries in her name."],
+      ["Close Jules's access, end her sessions, save the logs and review clerks' rights.", true, "That covers tablets already signed in. Penny can check the breakfast order and find out why counting crates comes with a say in banking."],
+      ["Keep Jules's account open, save the logs and watch for the next breakfast order.", false, "Bank details could change before the next egg hits the pan. Penny can still read the logs after closing the account."] ] }, next: "session" },
   session: { ch: "Chapter 9 · The spare plate", title: "A very long Friday", scene: "servers",
     text: ["The officer disables the account and signs it out everywhere. She checks the rest of Jules's offboarding list. The door badge was returned and remote access was removed. Someone missed the supply system.",
            "Penny saves the logs. Friday, 15:52. Jules's account signed in on tablet 2. Today's breakfast used that same session, the connection that kept the tablet signed in.",
@@ -343,12 +343,12 @@ const STORY = {
     choices: [{ t: "Watch the bench test", to: "bench" }, { t: "Update the station map", to: "chart" }] },
   bench: { ch: "Chapter 10 · The missing sticker", title: "A warm spell", scene: "servers",
     text: ["Nell cups the tip of the thermometer in her hand. The reading at the test desk climbs six degrees.",
-           "She tries the copies of the office and lab on the bench. Neither gets a thing. Penny adds all three results to the test record. Keeping track of who did what is called accounting.",
+           "On the bench, Nell tries the office and lab copies twice apiece. Penny logs the results for W-13. Weather desk allowed, office denied, lab denied. She adds the time and the owner's name, Nell. Keeping track of who did what is called accounting.",
            "“How's the weather?” Kit calls from the door. “Quite mild in my left mitten,” says Nell."],
     choices: [{ t: "Take the results to the morning change review", to: "frost" }] },
   chart: { ch: "Chapter 10 · The missing sticker", title: "One line on the map", scene: "station",
     text: ["Kit lends Penny a ruler. She draws a dotted line from W-13 to the weather desk and writes ‘Waiting for approval’. W-12 keeps its solid line.",
-           "Nell brings the test sheet. Readings reached the copy of the weather desk. The bench blocked both the office and the lab. Penny files the results with Nell's name and the time. Keeping track of who did what is called accounting.",
+           "Nell brings the bench sheet. She tried the office and lab copies twice apiece. Penny logs the results for W-13. Weather desk allowed, office denied, lab denied. She adds the time and the owner's name, Nell. Keeping track of who did what is called accounting.",
            "Kit looks at the ruler. “You could have done that with the short one.”"],
     choices: [{ t: "Take the results to the morning change review", to: "frost" }] },
   frost: { ch: "Chapter 11 · Back to the last good minute", title: "A minute on the phone", scene: "station",
@@ -765,13 +765,13 @@ if (typeof module !== "undefined") module.exports = { SCENES };
   $("notes").addEventListener("close", () => { if (rideCtl) rideCtl(); });
   $("restart").onclick = () => { if ((S.page === "start" && !S.pending) || confirm("Start over? This clears your progress.")) { S = fresh(); go("start"); } };
 
-  // Number keys pick a choice or option: 1 is the first, 2 the second, and so on.
+  // A number key acts only on the corresponding, currently focused choice or option.
   addEventListener("keydown", e => {
-    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || $("notes").open || !/^[1-9]$/.test(e.key)) return;
-    if (e.target.matches && e.target.matches("input,textarea,select")) return;
+    if (e.defaultPrevented || e.isComposing || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || $("notes").open || !/^[1-9]$/.test(e.key)) return;
     const btns = [...$("choices").querySelectorAll("button"), ...$("activity").querySelectorAll("button.choice,button.opt")];
-    const b = btns[+e.key - 1]; if (!b) return;
-    e.preventDefault(); if (b.disabled) return; b.focus({ preventScroll: true }); b.click();
+    const b = btns[+e.key - 1];
+    if (!b || b.disabled || document.activeElement !== b || e.target !== b) return;
+    e.preventDefault(); b.click();
   });
 
   load(); render();
