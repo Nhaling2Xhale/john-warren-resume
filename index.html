@@ -52,18 +52,129 @@ footer{padding:44px 0 56px}footer p{margin:0 0 8px}footer p a{display:inline-fle
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 button.btn[hidden]{display:none}button.btn{font:inherit;font-weight:600;background:none;color:var(--green);cursor:pointer}button.btn:hover{background:var(--mint)}button.btn:focus-visible{outline:3px solid var(--green);outline-offset:3px}
 .print-url{display:none}@media print{@page{margin:12mm 14mm}.top,.cta,.project .btn,.skip,.top-link{display:none}.print-url{display:block;margin-top:10px;font-size:.9em}a.plain-url::after{content:none!important}a[href^="http"]::after,a[href^="mailto:"]::after{content:" (" attr(href) ")";font-size:.85em;color:#333;word-break:break-all}.flow{background:none;color:#000}.flow h2,.flow li p,.flow .wrap>p{color:#000}body{font-size:10pt;line-height:1.35}section.block,.hero,.flow{padding:6px 0}.hero{padding-top:0}h1{font-size:22pt}.hero p{font-size:10.5pt;margin:6px 0 4px}.hero .role{margin-bottom:4px}h2{font-size:14pt;margin-bottom:6px}.flow .wrap>p{margin-bottom:8px}.flow li{padding-top:12px}.flow ol{grid-template-columns:repeat(4,1fr)}.flow li{border-top:3px solid var(--amber);border-left:0;padding:12px 14px 0 0}.flow li::before{left:0;top:-8px}.job{grid-template-columns:150px minmax(0,1fr);gap:2px 18px;padding:7px 0;break-inside:avoid}.job li{margin-bottom:2px}.two{grid-template-columns:1fr 1fr;gap:24px}.two ul{margin-bottom:8px}.two h3{margin-bottom:3px}h2,h3{break-after:avoid}.project{padding:10px 14px;break-inside:avoid}footer{padding:8px 0 0;break-inside:avoid}footer p{margin:0}footer p a{min-height:0}.wrap{padding:0}}
+
+.academic-entry{margin:14px 0 0}
+.academic-profiles{margin-top:32px;scroll-margin-top:12px}
+.academic-profiles h3{font-size:1.2rem;margin-bottom:10px}
+.academic-profiles h4{font-size:1.08rem;line-height:1.3;margin:0 0 6px;text-wrap:balance}
+.academic-profiles .academic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.academic-profiles .academic-card{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.academic-profiles .academic-card p{margin:6px 0 0}
+.academic-profiles .academic-type{font-size:.95rem;color:var(--green);font-weight:600}
+.academic-profiles .academic-focus{font-size:.95rem;color:var(--soft)}
+@media(max-width:760px){.academic-profiles .academic-grid{grid-template-columns:1fr}}
+@media print{.academic-entry,.academic-profiles{display:none!important}}
+/* SOC Editorial BEGIN */
+@media screen{
+  :root{
+    --soc-paper:#F4F8F6;--soc-white:#FFFFFF;--soc-ink:#17241F;--soc-soft:#435952;
+    --soc-green:#0F5A43;--soc-mint:#E3EFE8;--soc-line:#C4D3CD;
+    --soc-void:#001217;--soc-deep:#10353A;--soc-middle:#0C272C;
+    --soc-on-dark:#E7F3EF;--soc-muted-dark:#C5DBD6;--soc-accent:#A7FCEA;--soc-lime:#ADE24E;
+    --paper:var(--soc-paper);--ink:var(--soc-ink);--soft:var(--soc-soft);--line:var(--soc-line);
+    --green:var(--soc-green);--mint:var(--soc-mint);
+  }
+  .top{background:var(--soc-void);color:var(--soc-on-dark);border-bottom-color:#365A59}
+  .top strong{font-weight:700;letter-spacing:.015em}
+  nav a[aria-current]{border-bottom-color:var(--soc-accent)}
+  .top a:hover{color:var(--soc-accent)}
+  h1,h2{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif}
+  h1{font-weight:700;letter-spacing:-.035em}
+  h2{font-weight:650;letter-spacing:-.025em}
+  .hero{background:linear-gradient(115deg,var(--soc-void),var(--soc-middle) 62%,var(--soc-deep));color:var(--soc-on-dark);border-bottom:3px solid var(--soc-green)}
+  .hero .wrap{position:relative}
+  .hero .wrap>*{position:relative;z-index:1}
+  .hero .wrap::after{content:"";display:none;position:absolute;right:24px;top:0;bottom:0;width:18%;pointer-events:none;
+    background-image:linear-gradient(90deg,rgba(167,252,234,.07) 1px,transparent 1px),linear-gradient(rgba(167,252,234,.07) 1px,transparent 1px);
+    background-size:24px 24px;border-left:1px solid rgba(167,252,234,.15)}
+  @media(min-width:1100px){.hero .wrap::after{display:block}}
+  .hero p{color:var(--soc-muted-dark)}
+  .hero .role{color:var(--soc-accent)}
+  .hero .btn,.hero button.btn{border-color:var(--soc-accent);color:var(--soc-on-dark);background:transparent}
+  .hero .btn.main{background:var(--soc-accent);color:var(--soc-void)}
+  .hero .btn.main:hover{background:var(--soc-lime);border-color:var(--soc-lime)}
+  .hero .btn:not(.main):hover,.hero button.btn:hover{background:var(--soc-accent);color:var(--soc-void)}
+  .hero a:focus-visible,.hero button.btn:focus-visible,.top a:focus-visible,footer a:focus-visible{outline-color:var(--soc-accent)}
+  .flow{background:var(--soc-mint);color:var(--soc-ink);border-bottom:1px solid var(--soc-line)}
+  .flow h2,.flow h3{color:var(--soc-green)}
+  .flow .wrap>p,.flow li p{color:var(--soc-soft)}
+  .flow li{border-top-color:var(--soc-green)}
+  .flow li::before{background:var(--soc-lime);border:2px solid var(--soc-green)}
+  .flow li:last-child::before{background:var(--soc-white);box-shadow:0 0 0 3px var(--soc-green)}
+  .project{border:1px solid var(--soc-line);border-left:4px solid var(--soc-green)}
+  .repos li{background:var(--soc-white)}
+  .academic-profiles .academic-card{background:linear-gradient(135deg,var(--soc-middle),var(--soc-deep));color:var(--soc-on-dark);border:1px solid #365A59;border-top:3px solid var(--soc-green);padding:20px}
+  .academic-profiles .academic-type{color:var(--soc-accent)}
+  .academic-profiles .academic-focus{color:var(--soc-muted-dark)}
+  footer{background:var(--soc-middle);color:var(--soc-on-dark);border-top:3px solid var(--soc-green)}
+  footer a{color:var(--soc-accent);overflow-wrap:anywhere}
+  @media(max-width:760px){.flow li{border-left-color:var(--soc-green)}.flow li:last-child{border-left-color:transparent}.hero .wrap::after{display:none}}
+  @media(forced-colors:active){
+    .hero,.top,.flow,footer,.academic-profiles .academic-card{background:Canvas;color:CanvasText;border-color:CanvasText}
+    .hero .wrap::after{display:none}
+    .hero p,.hero .role,.flow h2,.flow h3,.flow .wrap>p,.flow li p,.academic-profiles .academic-type,.academic-profiles .academic-focus{color:CanvasText}
+    .hero .btn,.hero button.btn,.hero .btn.main,.hero .btn.main:hover,.hero .btn:not(.main):hover,.hero button.btn:hover{background:ButtonFace;color:ButtonText;border-color:ButtonText}
+    .flow li{border-color:CanvasText}.flow li:last-child{border-left-color:transparent}
+    .flow li::before,.flow li:last-child::before{background:Canvas;border:2px solid CanvasText;box-shadow:none}
+    .top a:hover,footer a{color:LinkText}nav a[aria-current]{border-bottom-color:Highlight}
+    a:focus-visible,summary:focus-visible,[tabindex]:focus-visible,button.btn:focus-visible,.hero a:focus-visible,.hero button.btn:focus-visible,.top a:focus-visible,footer a:focus-visible{outline-color:Highlight}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+}
+/* SOC Editorial END */
 </style>
-<style>@media print{@page{margin:10mm 13mm}html,body{background:#fff}body{font-size:9pt;line-height:1.28}h1{font-size:18pt}h2{font-size:12.5pt;margin-bottom:3px}.hero p,.flow .wrap>p,.flow li p,.job li,.project p{max-width:none;font-size:9pt}.flow li p{line-height:1.28}.job{padding:4px 0}.job ul,.two ul{margin-top:2px;margin-bottom:4px}.project{padding:6px 10px}section.block,.hero,.flow{padding:3px 0}.job h3,.two h3{font-size:10.5pt}.job ul{max-width:none}#experience h2{margin-top:6px}}</style>
+<style>@media print{@page{margin:10mm 13mm}html,body{background:#fff}body{font-size:9pt;line-height:1.28}h1{font-size:18pt}h2{font-size:12.5pt;margin-bottom:3px}.hero p,.flow .wrap>p,.flow li p,.job li,.project p{max-width:none;font-size:9pt}.flow li p{line-height:1.28}.job{padding:4px 0}.job ul,.two ul{margin-top:2px;margin-bottom:4px}.project{padding:6px 10px}section.block,.hero,.flow{padding:3px 0}.job h3,.two h3{font-size:10.5pt}.job ul{max-width:none}#experience h2{margin-top:6px}}/* Print identity BEGIN */
+@media print{
+  .top{display:block;position:static;background:none;border:0}
+  .top .wrap{display:block;min-height:0;padding:0;margin-bottom:3px}
+  .top nav{display:none}
+  .top a{color:#17241f;text-decoration:none}
+  .top strong{font-size:12pt;line-height:1.2}
+}
+/* Print identity END */
+/* Leadership Editorial BEGIN */
+@media screen{
+  .leadership-print{display:none}
+  .hero .functional-line{display:block;color:var(--soc-muted-dark);font-size:.83rem;line-height:1.45;margin-top:6px;font-weight:500;letter-spacing:.015em}
+  .hero .wrap::after{display:none}
+  .hero h1{max-width:19ch}
+  .evidence-rail{margin-top:36px;padding:20px 0 0;border-top:1px solid #365A59;min-width:0}
+  .evidence-rail h2{font-size:.86rem;text-transform:uppercase;letter-spacing:.09em;color:var(--soc-muted-dark);margin:0 0 12px;font-weight:700;text-wrap:initial}
+  .evidence-rail ul{list-style:none;margin:0;padding:0}
+  .evidence-rail li{padding:14px 0;border-bottom:1px solid #365A59}
+  .evidence-rail li:last-child{border-bottom:0;padding-bottom:0}
+  .evidence-rail strong{display:block;font-size:1.38rem;line-height:1.2;color:var(--soc-on-dark);letter-spacing:-.015em}
+  .hero .evidence-rail p{font-size:.94rem;line-height:1.48;max-width:none;margin:6px 0 4px;color:var(--soc-muted-dark)}
+  .evidence-rail a{color:var(--soc-accent);font-size:.88rem;display:inline-flex;align-items:center;min-height:32px;overflow-wrap:anywhere}
+  @media(min-width:961px){
+    .hero .wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);column-gap:48px;align-items:start}
+    .hero .role{grid-column:1;grid-row:1}.hero h1{grid-column:1;grid-row:2}
+    .hero .wrap>p:not(.role){grid-column:1;grid-row:3}.hero .cta{grid-column:1;grid-row:4}
+    .hero .evidence-rail{grid-column:2;grid-row:1/span 4;border-top:0;border-left:1px solid #365A59;padding:0 0 0 24px;margin:0}
+  }
+  .credential-links{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 14px}
+  .credential-links a{font-size:.85rem;display:inline-flex;min-height:34px;align-items:center;padding:4px 8px;border:1px solid var(--soc-green);border-radius:5px;text-decoration:none}
+  .credential-links a:hover{background:var(--soc-mint);text-decoration:underline}
+  .credential-group{list-style:none;margin:14px 0 6px -20px;border-top:1px solid var(--soc-line);padding-top:10px}
+  .credential-group h4{font-size:.98rem;color:var(--soc-green);line-height:1.3;margin:0;font-weight:700}
+  @media(max-width:760px){.evidence-rail{margin-top:26px}.credential-links{gap:4px 8px}}
+  @media(forced-colors:active){.evidence-rail,.evidence-rail li,.credential-group{border-color:CanvasText}.hero .functional-line,.evidence-rail h2,.evidence-rail strong,.hero .evidence-rail p,.credential-group h4{color:CanvasText}.evidence-rail a,.credential-links a{color:LinkText}.credential-links a{border-color:ButtonText}.credential-links a:focus-visible,.evidence-rail a:focus-visible{outline-color:Highlight}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+}
+@media print{.leadership-screen{display:none!important}}
+/* Leadership Editorial END */
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="top"><div class="wrap"><a href="#home"><strong>John Warren Jr.</strong></a><nav aria-label="Page sections"><a href="#work">Experience</a><a href="#skills">Skills</a><a href="#project">Projects</a><a href="#contact">Contact</a></nav></div></header>
 <main id="main" tabindex="-1">
 <section class="hero" id="home"><div class="wrap">
-  <p class="role">Vulnerability Management Analyst · Murfreesboro, Tennessee</p>
-  <h1>I turn security scans into finished fixes.</h1>
+  <p class="role">Vulnerability Management Analyst · Murfreesboro, Tennessee<span class="leadership-screen functional-line">Cybersecurity operations · Vulnerability management · Incident leadership</span></p>
+  <h1><span class="leadership-screen">I turn vulnerability findings into verified remediation.</span><span class="leadership-print">I turn security scans into finished fixes.</span></h1>
   <p>I'm a vulnerability management professional with 13 years in IT, including 7 in security. I've worked in critical infrastructure, global software, online commerce and healthcare, and I've led the room when major incidents hit.</p>
   <div class="cta"><a class="btn main" href="mailto:john.s.warren@outlook.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/john-warren-cybersecurity/">LinkedIn<span class="vh"> profile</span></a><a class="btn" href="https://www.credly.com/users/johnwarrenjr">Verified badges</a><button class="btn" type="button" id="print-btn" hidden>Print or save as PDF</button></div>
+  <aside class="leadership-screen evidence-rail" aria-labelledby="evidence-title"><h2 id="evidence-title">Selected career impact</h2><ul><li><strong>Hundreds</strong><p>Active enterprise IT remediation tasks facilitated and actioned, coordinating technical owners.</p><a href="#exposure-remediation">Delek US · Vulnerability Management Analyst</a></li><li><strong>75% faster resolution</strong><p>Contributed to improved incident triage and escalation, with approximately 50% fewer Severity 1/2 incidents.</p><a href="#incident-leadership">HireRight · Incident Manager</a></li><li><strong>25-person team</strong><p>Led a three-tier service desk supporting 40,000+ healthcare users.</p><a href="#healthcare-leadership">Acadia Healthcare · Team Lead</a></li></ul></aside>
 </div></section>
 
 <section class="flow" aria-labelledby="flow-title"><div class="wrap">
@@ -77,38 +188,38 @@ button.btn[hidden]{display:none}button.btn{font:inherit;font-weight:600;backgrou
 </div></section>
 
 <section class="block" id="work" aria-labelledby="work-title"><div class="wrap"><h2 id="work-title">Experience</h2>
-  <article class="job"><p class="when">Jun 2026 to present</p><div><h3>Vulnerability Management Analyst</h3><p class="org">Delek US, contract through PTS Advance</p><ul>
-    <li>Assess and prioritize weaknesses across enterprise IT and industrial control systems with Rapid7 InsightVM and Nozomi Networks, and coordinate fixes with technical owners.</li>
-    <li>Build .NET/C# tools that collect, match and combine vulnerability data into remediation work people can act on.</li>
-    <li>Automate data collection, ticket preparation and Power BI reporting with SQL, PowerShell and Power Automate.</li>
+  <article class="job" id="exposure-remediation"><p class="when">Jun 2026 to present</p><div><h3>Vulnerability Management Analyst</h3><p class="org">Delek US, contract through PTS Advance</p><ul>
+    <li>Facilitate and action hundreds of active enterprise IT remediation tasks; prioritize findings with Rapid7 InsightVM and Nozomi Networks, coordinate technical owners, and contribute to OT/ICS vulnerability-management process development.</li>
+    <li>Build .NET/C# processing engines that collect, normalize and reconcile vulnerability data, combining related findings into actionable remediation work that accounts for solution supersedence.</li>
+    <li>Automate data collection, ticket preparation and Power BI reporting using Rapid7 InsightVM reporting-model SQL, security APIs, intelligence feeds, PowerShell and Power Automate; stage evidence-backed remediation proposals in ServiceNow.</li>
     <li>Keep fixed remediation baselines and repeatable checks that tell open findings apart from resolved ones and from machines that have simply stopped reporting.</li></ul></div></article>
-  <article class="job"><p class="when">Apr 2025 to Apr 2026</p><div><h3>Incident Manager</h3><p class="org">HireRight</p><ul>
+  <article class="job" id="incident-leadership"><p class="when">Apr 2025 to Apr 2026</p><div><h3>Incident Manager</h3><p class="org">HireRight</p><ul>
     <li>Led major incident response for a global software platform, coordinating teams across the US, EMEA and APAC.</li>
     <li>Strengthened triage and escalation, contributing to about 50% fewer Severity 1 and 2 incidents and 75% faster resolution.</li>
     <li>Formalized problem reviews and follow-up tracking to reduce repeat incidents, and supported the move from AppDynamics to Datadog.</li></ul></div></article>
-  <article class="job"><p class="when">Apr 2024 to Mar 2025</p><div><h3>Risk Operations Analyst</h3><p class="org">TikTok US Data Security</p><ul>
-    <li>Investigated fraud indicators, high-risk transactions and policy violations for TikTok Shop.</li>
+  <article class="job" id="commerce-risk"><p class="when">Apr 2024 to Mar 2025</p><div><h3>Risk Operations Analyst</h3><p class="org">TikTok US Data Security</p><ul>
+    <li>Investigated fraud indicators, high-risk transactions and policy violations involving TikTok Shop sellers, products and creators, including counterfeit and regulated products.</li>
     <li>Contributed to risk-control improvements tied to a 35% decline in platform incidents, and improved response times by 30%.</li>
-    <li>Beyond assigned cases, looked for security concerns and threats and brought findings to the teams responsible.</li></ul></div></article>
+    <li>Proactively identified security concerns beyond assigned cases and escalated findings to the responsible teams.</li></ul></div></article>
   <article class="job"><p class="when">Dec 2023 to Apr 2024</p><div><h3>Risk Operations Associate</h3><p class="org">IntelliPro, TikTok engagement</p><ul>
     <li>Refined transaction risk scoring and review, contributing to a 45% reduction in fraud incidents.</li></ul></div></article>
-  <article class="job"><p class="when">Jun 2019 to Nov 2023</p><div><h3>IT Service Desk Team Lead, previously Service Desk Analyst II and Technical Support Coordinator</h3><p class="org">Acadia Healthcare</p><ul>
+  <article class="job" id="healthcare-leadership"><p class="when">Jun 2019 to Nov 2023</p><div><h3>IT Service Desk Team Lead</h3><p class="org">Acadia Healthcare<br>Team Lead: Jun 2022 to Nov 2023<br>Service Desk Analyst II: Sep 2020 to Jun 2022<br>Technical Support Coordinator / Help Desk Analyst: Jun 2019 to Sep 2020</p><ul>
     <li>Led a 25-person, three-tier service desk supporting more than 40,000 healthcare users.</li>
     <li>Improved incident workflows during a Zero Trust transition, reducing resolution time by 88%.</li>
     <li>Resolved complex endpoint, network, server and telecom escalations and supported disaster recovery readiness.</li>
-    <li>On overnight emergency and escalation coverage, looked for security threats and process gaps between the service desk and other teams, and raised them with the teams responsible.</li>
+    <li>During overnight emergency and escalation coverage, proactively identified security threats and process gaps between the service desk and other teams, and escalated findings to the responsible teams.</li>
     <li>Troubleshot Microsoft security products, including Defender and Sentinel, for service desk callers.</li></ul></div></article>
-  <article class="job"><p class="when">2013 to 2019</p><div><h3>Network deployment and project coordination</h3><p class="org">Black Box and Extensive Networks</p><ul><li>Field service, infrastructure refresh and technical project coordination.</li></ul></div></article>
+  <article class="job"><p class="when">2013 to 2019</p><div><h3>Network deployment and project coordination</h3><p class="org">Black Box and Extensive Networks</p><ul><li>Supported nationwide wired and wireless network deployments, infrastructure refreshes, field service, quality assurance and technical project coordination.</li></ul></div></article>
 </div></section>
 
 <section class="block" id="skills" aria-labelledby="skills-title"><div class="wrap"><h2 id="skills-title">Skills and credentials</h2><div class="two">
   <div><h3>What I do</h3><ul><li>Vulnerability and exposure management</li><li>Industrial (OT/ICS) security</li><li>Incident response and problem management</li><li>Threat hunting with MITRE ATT&amp;CK</li><li>Root cause analysis</li><li>Security engineering and automation</li><li>Executive reporting</li></ul>
   <h3>Tools</h3><ul><li>Rapid7 InsightVM, Nozomi Networks, ServiceNow</li><li>Splunk and SPL, Microsoft Sentinel and KQL, Microsoft Defender, CrowdStrike Falcon, SentinelOne, XQL</li><li>SQL, PostgreSQL, PowerShell, .NET/C#, Power Automate</li><li>Power BI, Datadog, AppDynamics, SolarWinds (SWQL)</li></ul></div>
   <div><h3>Education</h3><ul><li>M.S., Cybersecurity and Information Assurance, Western Governors University, 2024</li><li>B.S., Network Operations and Security, Western Governors University, 2020</li><li>Diploma, IT Systems Coordinator, Tennessee College of Applied Technology, 2018</li></ul>
-  <h3>Certifications</h3><ul><li>ISO/IEC Lead Auditor: 27001:2022, 42001:2023 and 27701:2025</li><li>CompTIA: Security+, CySA+, PenTest+ (valid through January 25, 2030), Linux+, Server+ and Project+</li><li>Fortinet Certified Associate</li><li>TryHackMe SAL1</li><li>Cisco Networking Academy: Ethical Hacker, Investigating with Splunk, Introduction to Threat Hunting</li></ul></div>
+  <h3>Selected credentials &amp; training</h3><div class="leadership-screen credential-links" role="navigation" aria-label="Credential categories"><a href="#credential-audit">Audit &amp; governance</a><a href="#credential-security">Security &amp; infrastructure</a><a href="#credential-training">Specialized training</a><a href="#credential-honors">Honor societies</a></div><ul><li class="leadership-screen credential-group" id="credential-audit"><h4>Audit &amp; governance</h4></li><li>ISO/IEC Lead Auditor: 27001:2022, 42001:2023 and 27701:2025</li><li class="leadership-screen credential-group" id="credential-security"><h4>Security &amp; infrastructure</h4></li><li>CompTIA: Security+, CySA+, PenTest+ (valid through January 25, 2030), Linux+, Server+ and Project+</li><li>Fortinet Certified Associate</li><li>TryHackMe SAL1</li><li class="leadership-screen credential-group" id="credential-training"><h4>Specialized training</h4></li><li>Cisco Networking Academy training: Ethical Hacker; SOC Essentials (Splunk; threat hunting).</li><li>Red Team Leaders: Certified LLM Security Professional (CLLMSP, issued June 2026)</li><li>Selected training: Tenable Exposure Management Business Theory; Palo Alto Networks Cybersecurity; IBM QRadar SIEM foundations; 9 Forage job simulations; 3 completed KC7 simulated investigations.</li><li class="leadership-screen credential-group" id="credential-honors"><h4>Honor societies</h4></li><li>Honor societies: Order of the Sword &amp; Shield (accepted 2024); NSLS (inducted 2024).</li></ul></div>
 </div></div></section>
 
-<section class="block" id="project" aria-labelledby="project-title"><div class="wrap"><h2 id="project-title">Things I made</h2><div class="project"><div><h3>Penny's Cybersecurity Quest</h3><p>An 18-minute story game about one night at an Antarctic research station. Players spot a phishing message, read a server log, choose what to patch first, put an incident response in order and check that a fix really worked. It runs in the browser, with nothing to install.</p><p>I built it with JavaScript, CSS and SVG, including branching decisions, saved progress and automated story-path checks.</p><p class="print-url">Play it at https://nhaling2xhale.github.io/pennys-quest.html</p></div><a class="btn main" href="pennys-quest.html">Play the game</a></div><h3 class="more">More on GitHub</h3><ul class="repos"><li><a href="https://github.com/Nhaling2Xhale/CortanaNoRampancy">CortanaNoRampancy</a><span class="tag">Prototype</span><p>Desktop-wide AI assistant concept with an animated avatar and voice. <a href="https://nhaling2xhale.github.io/CortanaNoRampancy/prototype/">Try the demo</a></p></li><li><a href="https://github.com/Nhaling2Xhale/WebCheck">WebCheck</a><span class="tag">OSINT</span><p>All-in-one website analysis tool.</p></li><li><a href="https://github.com/Nhaling2Xhale/John">John</a><span class="tag">Fork</span><p>AI assistant experiments.</p></li><li><a href="https://github.com/Nhaling2Xhale/streamlit-example">streamlit-example</a><span class="tag">Fork</span><p>Streamlit demo app.</p></li></ul><p><a href="https://github.com/Nhaling2Xhale">All repositories on GitHub</a></p></div></section>
+<section class="block" id="project" aria-labelledby="project-title"><div class="wrap"><h2 id="project-title">Things I made</h2><div class="project"><div><h3>Penny's Cybersecurity Quest</h3><p>An 18-minute story game about one night at an Antarctic research station. Players spot a phishing message, read a server log, choose what to patch first, put an incident response in order and check that a fix really worked. It runs in the browser, with nothing to install.</p><p>I built it with JavaScript, CSS and SVG, including branching decisions, saved progress and automated story-path checks.</p><p class="print-url">Play it at https://nhaling2xhale.github.io/pennys-quest.html</p></div><a class="btn main" href="pennys-quest.html">Play the game</a></div><p class="academic-entry"><a href="#academic-projects">Explore academic case study summaries</a></p><h3 class="more">More on GitHub</h3><ul class="repos"><li><a href="https://github.com/Nhaling2Xhale/CortanaNoRampancy">CortanaNoRampancy</a><span class="tag">Prototype</span><p>Desktop-wide AI assistant concept with an animated avatar and voice. <a href="https://nhaling2xhale.github.io/CortanaNoRampancy/prototype/">Try the demo</a></p></li><li><a href="https://github.com/Nhaling2Xhale/WebCheck">WebCheck</a><span class="tag">OSINT</span><p>All-in-one website analysis tool.</p></li><li><a href="https://github.com/Nhaling2Xhale/John">John</a><span class="tag">Fork</span><p>AI assistant experiments.</p></li><li><a href="https://github.com/Nhaling2Xhale/streamlit-example">streamlit-example</a><span class="tag">Fork</span><p>Streamlit demo app.</p></li></ul><p><a href="https://github.com/Nhaling2Xhale">All repositories on GitHub</a></p><section id="academic-projects" class="academic-profiles" aria-labelledby="academic-projects-title"><h3 id="academic-projects-title">Academic case studies</h3><p>Independent, high-level summaries of academic topics I explored. These are academic designs or research, not employer systems or production deployments. No coursework, submission files or assignment materials are published.</p><div class="academic-grid"><article class="academic-card" aria-labelledby="academic-small-office-file-security"><h4 id="academic-small-office-file-security">Small-office file security</h4><p class="academic-type">Academic design exercise</p><p>A design study exploring how a small office could protect shared files through access controls, organized storage and backup planning.</p><p class="academic-focus"><strong>Focus:</strong> Identity and access management; file protection; recovery planning.</p></article><article class="academic-card" aria-labelledby="academic-public-health-decision-support"><h4 id="academic-public-health-decision-support">Public-health decision support</h4><p class="academic-type">Academic research and analysis</p><p>A research study examining how location-based information could inform public-health emergency decisions. The focus was the decision-support concept, not a claim of building or deploying software.</p><p class="academic-focus"><strong>Focus:</strong> Research; decision-support concepts; communicating analysis.</p></article><article class="academic-card" aria-labelledby="academic-health-informatics"><h4 id="academic-health-informatics">Healthcare information systems</h4><p class="academic-type">Academic research case study</p><p>A case-study exploration of healthcare information systems, using research to examine technical topics in a healthcare context.</p><p class="academic-focus"><strong>Focus:</strong> Health informatics; information systems; research communication.</p></article><article class="academic-card" aria-labelledby="academic-network-segmentation"><h4 id="academic-network-segmentation">Network segmentation</h4><p class="academic-type">Academic security design</p><p>A design exercise considering separation of network zones and the role of firewall-based access restrictions in limiting exposure.</p><p class="academic-focus"><strong>Focus:</strong> Network architecture; segmentation; access-control principles.</p></article><article class="academic-card" aria-labelledby="academic-siem-planning"><h4 id="academic-siem-planning">SIEM implementation planning</h4><p class="academic-type">Academic security engineering project</p><p>A planning study about a security monitoring problem, considering stakeholder needs, implementation risk and how to evaluate a proposed SIEM approach.</p><p class="academic-focus"><strong>Focus:</strong> Security monitoring; stakeholder analysis; implementation planning; validation criteria.</p></article></div></section></div></section>
 </main>
 <footer id="contact" aria-labelledby="contact-title"><div class="wrap"><h2 id="contact-title">Contact</h2><p><a class="plain-url" href="mailto:john.s.warren@outlook.com">john.s.warren@outlook.com</a></p><p><a class="plain-url" href="https://www.linkedin.com/in/john-warren-cybersecurity/">linkedin.com/in/john-warren-cybersecurity</a></p><p><a class="plain-url" href="https://www.credly.com/users/johnwarrenjr">credly.com/users/johnwarrenjr</a></p><p>Murfreesboro, Tennessee</p><p class="top-link"><a href="#home">Back to top</a></p></div></footer>
 <script>
